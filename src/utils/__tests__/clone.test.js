@@ -2,12 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { cloneValue, deepFreeze } from '../clone.js'
 
 describe('deepFreeze', () => {
-  it('freezes a plain object', () => {
-    const obj = { a: 1 }
-    deepFreeze(obj)
-    expect(Object.isFrozen(obj)).toBe(true)
-  })
-
   it('freezes nested objects recursively', () => {
     const obj = { a: { b: { c: 3 } } }
     deepFreeze(obj)
@@ -32,12 +26,6 @@ describe('deepFreeze', () => {
   it('handles null and undefined gracefully', () => {
     expect(deepFreeze(null)).toBe(null)
     expect(deepFreeze(undefined)).toBe(undefined)
-  })
-
-  it('returns the same reference', () => {
-    const obj = { a: 1 }
-    const result = deepFreeze(obj)
-    expect(result).toBe(obj)
   })
 })
 

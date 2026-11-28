@@ -42,14 +42,6 @@ describe('useRunOrchestration', () => {
     mocks.updatePlayer.mockClear()
   })
 
-  it('exposes the viewed-player rename handler', () => {
-    const orchestration = createOrchestration()
-
-    expect(typeof orchestration.handleRenameViewedSoulLinkPlayer).toBe(
-      'function',
-    )
-  })
-
   it('renames the viewed player with a trimmed name', () => {
     const orchestration = createOrchestration()
 

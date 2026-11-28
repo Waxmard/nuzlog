@@ -73,7 +73,7 @@ const props = defineProps({
 })
 
 const displayCatchLocation = computed(
-  () => props.catchLocationLabel ?? props.catchLocation,
+  () => props.catchLocationLabel ?? props.catchLocation
 )
 </script>
 

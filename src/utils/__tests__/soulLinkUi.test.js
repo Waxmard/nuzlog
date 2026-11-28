@@ -186,7 +186,7 @@ describe('buildSoulLinkPlayerBoard', () => {
       rosters,
       {},
       rules,
-      partnerRoster,
+      partnerRoster
     )
     expect(board.team[0].pairedPartner).toEqual({
       name: 'Pikachu',
@@ -227,7 +227,7 @@ describe('buildSoulLinkPlayerBoard', () => {
       rosters,
       {},
       rules,
-      partnerRoster,
+      partnerRoster
     )
     expect(board.dead[0].pairedPartner).toEqual({
       name: 'Haunter',
@@ -253,7 +253,7 @@ describe('buildSoulLinkPlayerBoard', () => {
     const board = buildSoulLinkPlayerBoard('player-1', rosters, {}, rules)
     for (let i = 1; i < board.remainingGyms.length; i++) {
       expect(board.remainingGyms[i].score).toBeGreaterThanOrEqual(
-        board.remainingGyms[i - 1].score,
+        board.remainingGyms[i - 1].score
       )
     }
   })

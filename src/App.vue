@@ -293,7 +293,7 @@ const playerNameInput = ref(null)
 const soloRunNameInput = ref(null)
 const optionsJoinInputEl = ref(null)
 const activeGenerationRules = computed(() =>
-  isSoloMode.value ? generationRules.value : soulLinkGenerationRules.value,
+  isSoloMode.value ? generationRules.value : soulLinkGenerationRules.value
 )
 
 function toggleGenerationRules() {
@@ -317,7 +317,7 @@ const generationRulesLabel = computed(() => {
 })
 
 const activeTeraEnabled = computed(() =>
-  isSoloMode.value ? teraEnabled.value : soulLinkTeraEnabled.value,
+  isSoloMode.value ? teraEnabled.value : soulLinkTeraEnabled.value
 )
 
 function toggleTeraTypes() {
@@ -348,25 +348,25 @@ const viewedSoulLinkPlayerId = computed(() => {
 const viewedSoulLinkPlayer = computed(() => {
   return (
     soulLinkPlayers.value.find(
-      (player) => player.id === viewedSoulLinkPlayerId.value,
+      (player) => player.id === viewedSoulLinkPlayerId.value
     ) ?? soulLinkPlayers.value[0]
   )
 })
 
 const viewedSoulLinkPlayerName = computed(
-  () => viewedSoulLinkPlayer.value?.name ?? 'Unknown Player',
+  () => viewedSoulLinkPlayer.value?.name ?? 'Unknown Player'
 )
 
 const otherSoulLinkPlayerName = computed(() => {
   const other = soulLinkPlayers.value.find(
-    (player) => player.id !== viewedSoulLinkPlayerId.value,
+    (player) => player.id !== viewedSoulLinkPlayerId.value
   )
   return other?.name ?? 'Other Player'
 })
 
 const soulLinkPartnerRoster = computed(() => {
   const partnerId = soulLinkPlayers.value.find(
-    (p) => p.id !== viewedSoulLinkPlayerId.value,
+    (p) => p.id !== viewedSoulLinkPlayerId.value
   )?.id
   if (!partnerId) return null
   const roster = getFullPlayerRoster(partnerId)
@@ -391,7 +391,7 @@ const viewedSoulLinkPlayerBoard = computed(() => {
     soulLinkRosters.value,
     soulLinkGymProgress.value,
     soulLinkGenerationRules.value,
-    soulLinkPartnerRoster.value,
+    soulLinkPartnerRoster.value
   )
 })
 
@@ -412,7 +412,7 @@ const {
 } = useSoulLinkHandlers(
   viewedSoulLinkPlayerId,
   soulLinkGenerationRules,
-  soulLinkPlayers,
+  soulLinkPlayers
 )
 
 const {
@@ -496,7 +496,7 @@ watch(swapMode, (isSwapMode) => {
     captureSwapOriginal()
     if (!isSoloMode.value && !soulLinkSwapOriginalRoster.value) {
       soulLinkSwapOriginalRoster.value = getPlayerRoster(
-        viewedSoulLinkPlayerId.value,
+        viewedSoulLinkPlayerId.value
       )
     }
   } else {
@@ -511,11 +511,11 @@ watch(generationRules, (ruleset) => {
     swapOriginalState.value = {
       team: sanitizePokemonCollectionForRules(
         swapOriginalState.value.team,
-        ruleset,
+        ruleset
       ),
       box: sanitizePokemonCollectionForRules(
         swapOriginalState.value.box,
-        ruleset,
+        ruleset
       ),
     }
   }
@@ -535,7 +535,7 @@ function clearPendingTeraTypes(clearedAt = null) {
             dead: sanitizeTeraTypeForCollection(
               original.dead,
               false,
-              clearedAt,
+              clearedAt
             ),
           }
         : {}),

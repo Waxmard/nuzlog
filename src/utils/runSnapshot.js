@@ -14,11 +14,6 @@ export const RUN_MODES = {
   SOUL_LINK: 'soul-link',
 }
 
-/**
- * Canonical field set of a persisted or remote solo snapshot, with the
- * fallback applied when a snapshot omits the field. This is the single
- * source of truth for the flat solo-snapshot shape.
- */
 const SOLO_SNAPSHOT_DEFAULTS = {
   team: [],
   box: [],
@@ -40,7 +35,7 @@ export function pickSoloSnapshotFields(source) {
     Object.entries(SOLO_SNAPSHOT_DEFAULTS).map(([field, fallback]) => [
       field,
       source[field] ?? fallback,
-    ]),
+    ])
   )
 }
 
@@ -54,7 +49,7 @@ export function createDefaultSoloRunState(
   generationRules = DEFAULT_GENERATION_RULESET,
   teraEnabled = false,
   generationRulesUpdatedAt = null,
-  teraEnabledUpdatedAt = null,
+  teraEnabledUpdatedAt = null
 ) {
   return {
     mode: RUN_MODES.SOLO,
@@ -74,7 +69,7 @@ export function createDefaultSoloRunState(
 
 export function createDefaultSoulLinkRunState(
   generationRules = DEFAULT_GENERATION_RULESET,
-  teraEnabled = false,
+  teraEnabled = false
 ) {
   const normalizedGenerationRules = normalizeGenerationRules(generationRules)
 
@@ -90,7 +85,7 @@ export function createDefaultSoulLinkRunState(
 
 function createUnsupportedRunModeError(context, mode, expectedMode = 'solo') {
   return new Error(
-    `${context} only supports ${expectedMode} runs right now. Received mode: ${mode}.`,
+    `${context} only supports ${expectedMode} runs right now. Received mode: ${mode}.`
   )
 }
 
@@ -107,7 +102,7 @@ export function assertSoulLinkRunState(runState, context = 'This operation') {
     throw createUnsupportedRunModeError(
       context,
       runState?.mode ?? 'unknown',
-      'soul-link',
+      'soul-link'
     )
   }
 
@@ -117,7 +112,7 @@ export function assertSoulLinkRunState(runState, context = 'This operation') {
 export function sanitizeTeraTypeForCollection(
   collection,
   teraEnabled,
-  clearedAt = null,
+  clearedAt = null
 ) {
   if (teraEnabled) return collection
   return collection.map((member) => {
@@ -134,7 +129,7 @@ export function sanitizeTeraTypeForCollection(
 
 export function sanitizePersistedSoloRunSnapshot(
   snapshot,
-  teraClearedAt = null,
+  teraClearedAt = null
 ) {
   const generationRules = normalizeGenerationRules(snapshot.generationRules)
   const teraEnabled = !!snapshot.teraEnabled
@@ -144,22 +139,22 @@ export function sanitizePersistedSoloRunSnapshot(
     team: sanitizeTeraTypeForCollection(
       sanitizePokemonCollectionForRules(snapshot.team, generationRules),
       teraEnabled,
-      teraClearedAt,
+      teraClearedAt
     ),
     box: sanitizeTeraTypeForCollection(
       sanitizePokemonCollectionForRules(snapshot.box, generationRules),
       teraEnabled,
-      teraClearedAt,
+      teraClearedAt
     ),
     dead: sanitizeTeraTypeForCollection(
       sanitizePokemonCollectionForRules(snapshot.dead ?? [], generationRules),
       teraEnabled,
-      teraClearedAt,
+      teraClearedAt
     ),
     _tombstones: snapshot._tombstones ?? [],
     defeatedGyms: sanitizeDefeatedGymsForRules(
       snapshot.defeatedGyms,
-      generationRules,
+      generationRules
     ),
     pinnedGym: sanitizePinnedGymForRules(snapshot.pinnedGym, generationRules),
     progressUpdatedAt: snapshot.progressUpdatedAt ?? null,
@@ -178,7 +173,7 @@ export function mapPersistedSoloSnapshotToRunState(snapshot) {
       sanitizedSnapshot.generationRules,
       sanitizedSnapshot.teraEnabled,
       sanitizedSnapshot.generationRulesUpdatedAt,
-      sanitizedSnapshot.teraEnabledUpdatedAt,
+      sanitizedSnapshot.teraEnabledUpdatedAt
     ),
     team: sanitizedSnapshot.team,
     box: sanitizedSnapshot.box,
@@ -195,7 +190,7 @@ export function mapPersistedSoloSnapshotToRunState(snapshot) {
 export function mapSoloRunStateToPersistedSnapshot(runState) {
   const soloRunState = assertSoloRunState(
     runState,
-    'Mapping a run state to a persisted snapshot',
+    'Mapping a run state to a persisted snapshot'
   )
 
   return {

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { supabase } from '../services/supabaseClient.js'
-import { createSupabaseRepository } from '../services/supabaseRepository.js'
+import { supabaseRepository } from '../services/supabaseRepository.js'
 import {
   buildSoloRemotePayload,
   mergeSoloRemoteState,
@@ -9,7 +9,7 @@ import { generateInviteCode } from '../utils/soulLinkModel.js'
 import { generateUUID } from '../utils/uuid.js'
 import { createSessionSync } from './useSessionSync.js'
 
-const remoteRepository = supabase ? createSupabaseRepository() : null
+const remoteRepository = supabase ? supabaseRepository : null
 
 let _getSnapshotFn = null
 let _applySnapshotFn = null
@@ -61,9 +61,7 @@ async function loadStoredSession() {
       inviteCode.value = session.inviteCode
       return session
     }
-  } catch {
-    // Session was deleted remotely
-  }
+  } catch {}
 
   return null
 }
@@ -72,7 +70,7 @@ export function useSoloSync() {
   async function initSyncSession(
     getSnapshotFn,
     applySnapshotFn,
-    { loadSessionId, saveSessionId },
+    { loadSessionId, saveSessionId }
   ) {
     _getSnapshotFn = getSnapshotFn
     _applySnapshotFn = applySnapshotFn
@@ -132,10 +130,7 @@ export function useSoloSync() {
     _version = session.version
     sessionId.value = session.id
     inviteCode.value = session.inviteCode
-    // NOTE: caller handles persisting session ID to the correct run entry
-    // after registering the new run (see handleSoloJoinSession in App.vue)
 
-    // Replace local state with remote — joining adopts the remote run's data
     if (session.state) {
       applySnapshot(session.state)
     }

@@ -1,5 +1,5 @@
 {
-  "name": "pokemon-team-status",
+  "name": "nuzlog",
   "private": true,
   "version": "1.8.1",
   "type": "module",
@@ -15,30 +15,35 @@
     "format:check": "biome format src/",
     "check": "biome check src/",
     "check:fix": "biome check --write src/",
-    "ci": "npm run check && npm run test:coverage",
+    "ci": "npm run check && npm run check:comments && npm run doc-budgets && npm run doc-paths && npm run feature-map && npm run test:coverage",
     "check:staged": "biome check --write --no-errors-on-unmatched",
+    "check:comments": "python3 scripts/check-comments.py",
+    "doc-budgets": "bash scripts/check-doc-budgets.sh",
+    "doc-paths": "node scripts/check-doc-paths.mjs",
+    "feature-map": "node scripts/check-feature-map.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "prepare": "lefthook install"
   },
   "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
     "@supabase/supabase-js": "^2.105.4",
     "naive-ui": "^2.44.1",
-    "vue": "^3.5.34",
-    "vuedraggable": "^4.1.0"
+    "vue": "^3.5.34"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.14",
+    "@capacitor/cli": "^8.6.2",
     "@vitejs/plugin-vue": "^6.0.6",
-    "@vitest/coverage-v8": "^5.0.2",
-    "lefthook": "^1.0.0",
+    "@vitest/coverage-v8": "^5.1.1",
+    "lefthook": "^2",
     "vite": "^7.3.2",
-    "vite-plugin-pwa": "^1.2.0",
-    "vitest": "^5.0.2"
+    "vitest": "^5.1.1"
   },
   "allowScripts": {
     "fsevents@2.3.3": true,
-    "lefthook@1.13.6": true
+    "lefthook@2.2.2": true
   }
 }

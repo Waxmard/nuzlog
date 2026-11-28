@@ -1,18 +1,19 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SPRITES_DIR = join(__dirname, '..', 'public', 'sprites')
 const BASE_URL =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
-const { getMegaSpriteUrl } = await import('../src/utils/pokemon.js')
+const { getBerrySprite, getMegaSpriteUrl } = await import(
+  '../src/utils/pokemon.js'
+)
 
-// Dynamically import data modules (they use bare export, no DOM deps)
 const { POKEMON_DATA } = await import('../src/data/pokemon.js')
 const { MEGA_EVOLUTIONS } = await import('../src/data/megaEvolutions.js')
+const { BERRY_NAMES, ITEM_NAMES } = await import('../src/data/berries.js')
 
-// Collect all unique sprite IDs
 const spriteIds = new Set()
 const megaSpriteIds = new Set()
 
@@ -86,6 +87,35 @@ for (let i = 0; i < ids.length; i += batchSize) {
   process.stdout.write(`\r  ${progress}/${ids.length}`)
 }
 
+mkdirSync(join(SPRITES_DIR, 'items'), { recursive: true })
+
+let itemsFailed = 0
+
+await Promise.all(
+  [...BERRY_NAMES, ...ITEM_NAMES].map(async (name) => {
+    const file = basename(getBerrySprite(name))
+    const dest = join(SPRITES_DIR, 'items', file)
+    if (existsSync(dest)) return
+    try {
+      const res = await fetchWithRetry(
+        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${file}`,
+      )
+      if (!res.ok) {
+        console.warn(`  SKIP items/${file} — HTTP ${res.status}`)
+        itemsFailed++
+        return
+      }
+      writeFileSync(dest, Buffer.from(await res.arrayBuffer()))
+      downloaded++
+    } catch (err) {
+      console.warn(`  FAIL items/${file} — ${err.message}`)
+      itemsFailed++
+    }
+  }),
+)
+
+failed += itemsFailed
 console.log(
   `\nDone: ${downloaded} downloaded, ${skipped} skipped, ${failed} failed`,
 )
+if (itemsFailed) process.exitCode = 1

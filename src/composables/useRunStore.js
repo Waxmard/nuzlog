@@ -10,7 +10,6 @@ import {
   sanitizePersistedSoloRunSnapshot,
 } from '../utils/runSnapshot.js'
 import { migrateLegacySoloSnapshot } from '../utils/soloMergeModel.js'
-import { prefetchSprites } from '../utils/spriteCache.js'
 import { useSoloRunManager } from './useSoloRunManager.js'
 
 const { persistActiveRunSnapshot, activeRunId } = useSoloRunManager()
@@ -43,7 +42,7 @@ function createPersistField(updateState, persistToDb) {
     runState.value = nextRunState
     await enqueueSoloPersistWithSnapshot(
       () => persistToDb(newValue),
-      nextSnapshot,
+      nextSnapshot
     )
     scheduleSync()
   }
@@ -70,7 +69,7 @@ async function enqueueSoloPersistWithSnapshot(operation, snapshot) {
 
 function getSanitizedSnapshotPersistOperations(
   loadedSnapshot,
-  sanitizedSnapshot,
+  sanitizedSnapshot
 ) {
   const persistOperations = []
 
@@ -81,7 +80,7 @@ function getSanitizedSnapshotPersistOperations(
     hasStateChanged(loadedSnapshot.defeatedGyms, sanitizedSnapshot.defeatedGyms)
   ) {
     persistOperations.push(
-      repository.persistSoloDefeatedGyms(sanitizedSnapshot.defeatedGyms),
+      repository.persistSoloDefeatedGyms(sanitizedSnapshot.defeatedGyms)
     )
   }
   if (hasStateChanged(loadedSnapshot.box, sanitizedSnapshot.box)) {
@@ -92,23 +91,23 @@ function getSanitizedSnapshotPersistOperations(
   }
   if (loadedSnapshot.pinnedGym !== sanitizedSnapshot.pinnedGym) {
     persistOperations.push(
-      repository.persistSoloPinnedGym(sanitizedSnapshot.pinnedGym),
+      repository.persistSoloPinnedGym(sanitizedSnapshot.pinnedGym)
     )
   }
   if (loadedSnapshot.generationRules !== sanitizedSnapshot.generationRules) {
     persistOperations.push(
       repository.persistSoloGenerationRules(sanitizedSnapshot.generationRules),
       repository.persistSoloGenerationRulesUpdatedAt(
-        sanitizedSnapshot.generationRulesUpdatedAt,
-      ),
+        sanitizedSnapshot.generationRulesUpdatedAt
+      )
     )
   }
   if (!!loadedSnapshot.teraEnabled !== sanitizedSnapshot.teraEnabled) {
     persistOperations.push(
       repository.persistSoloTeraEnabled(sanitizedSnapshot.teraEnabled),
       repository.persistSoloTeraEnabledUpdatedAt(
-        sanitizedSnapshot.teraEnabledUpdatedAt,
-      ),
+        sanitizedSnapshot.teraEnabledUpdatedAt
+      )
     )
   }
 
@@ -121,22 +120,22 @@ const loadError = ref(false)
 const team = computed(() => getSoloRunState('Accessing the team store').team)
 const box = computed(() => getSoloRunState('Accessing the box store').box)
 const defeatedGyms = computed(
-  () => getSoloRunState('Accessing defeated gyms').progress.defeatedGyms,
+  () => getSoloRunState('Accessing defeated gyms').progress.defeatedGyms
 )
 const pinnedGym = computed(
-  () => getSoloRunState('Accessing the pinned gym').progress.pinnedGym,
+  () => getSoloRunState('Accessing the pinned gym').progress.pinnedGym
 )
 const dead = computed(() => getSoloRunState('Accessing dead').dead)
 const generationRules = computed(
-  () => getSoloRunState('Accessing generation rules').rules.generation,
+  () => getSoloRunState('Accessing generation rules').rules.generation
 )
 const teraEnabled = computed(
-  () => getSoloRunState('Accessing Tera Types setting').rules.teraEnabled,
+  () => getSoloRunState('Accessing Tera Types setting').rules.teraEnabled
 )
 
 const persistDead = createPersistField(
   (state, newDead) => ({ ...state, dead: newDead }),
-  (newDead) => repository.persistSoloDead(newDead),
+  (newDead) => repository.persistSoloDead(newDead)
 )
 
 async function persistGenerationRules(newRules) {
@@ -155,7 +154,7 @@ async function persistGenerationRules(newRules) {
       Promise.all([
         repository.persistSoloGenerationRules(nextRules),
         repository.persistSoloGenerationRulesUpdatedAt(
-          sanitizedSnapshot.generationRulesUpdatedAt,
+          sanitizedSnapshot.generationRulesUpdatedAt
         ),
         repository.persistSoloTeam(sanitizedSnapshot.team),
         repository.persistSoloBox(sanitizedSnapshot.box),
@@ -163,7 +162,7 @@ async function persistGenerationRules(newRules) {
         repository.persistSoloDefeatedGyms(sanitizedSnapshot.defeatedGyms),
         repository.persistSoloPinnedGym(sanitizedSnapshot.pinnedGym),
       ]),
-    sanitizedSnapshot,
+    sanitizedSnapshot
   )
   scheduleSync()
 }
@@ -173,7 +172,7 @@ async function persistTeraEnabled(nextEnabled) {
   const nextTeraEnabled = !!nextEnabled
   const clearedAt = Math.max(
     Date.now(),
-    (soloRunState.rules.teraEnabledUpdatedAt ?? 0) + 1,
+    (soloRunState.rules.teraEnabledUpdatedAt ?? 0) + 1
   )
   const sanitizedSnapshot = sanitizePersistedSoloRunSnapshot(
     {
@@ -181,7 +180,7 @@ async function persistTeraEnabled(nextEnabled) {
       teraEnabled: nextTeraEnabled,
       teraEnabledUpdatedAt: clearedAt,
     },
-    clearedAt,
+    clearedAt
   )
 
   setRunState(sanitizedSnapshot)
@@ -191,13 +190,13 @@ async function persistTeraEnabled(nextEnabled) {
       Promise.all([
         repository.persistSoloTeraEnabled(nextTeraEnabled),
         repository.persistSoloTeraEnabledUpdatedAt(
-          sanitizedSnapshot.teraEnabledUpdatedAt,
+          sanitizedSnapshot.teraEnabledUpdatedAt
         ),
         repository.persistSoloTeam(sanitizedSnapshot.team),
         repository.persistSoloBox(sanitizedSnapshot.box),
         repository.persistSoloDead(sanitizedSnapshot.dead),
       ]),
-    sanitizedSnapshot,
+    sanitizedSnapshot
   )
   scheduleSync()
 }
@@ -206,7 +205,7 @@ export function useRunStore() {
   async function loadData() {
     try {
       const loadedSnapshot = await repository.loadSoloRunSnapshot(
-        DEFAULT_GENERATION_RULESET,
+        DEFAULT_GENERATION_RULESET
       )
       const sanitizedSnapshot = sanitizePersistedSoloRunSnapshot(loadedSnapshot)
 
@@ -215,16 +214,15 @@ export function useRunStore() {
 
       const persistOperations = getSanitizedSnapshotPersistOperations(
         loadedSnapshot,
-        sanitizedSnapshot,
+        sanitizedSnapshot
       )
       if (persistOperations.length > 0) {
         await enqueueSoloPersistWithSnapshot(
           () => Promise.all(persistOperations),
-          sanitizedSnapshot,
+          sanitizedSnapshot
         )
       }
 
-      prefetchSprites()
       navigator.storage?.persist?.()
     } catch (error) {
       console.error('Failed to load data:', error)
@@ -234,12 +232,12 @@ export function useRunStore() {
 
   const persistTeam = createPersistField(
     (state, newTeam) => ({ ...state, team: newTeam }),
-    (newTeam) => repository.persistSoloTeam(newTeam),
+    (newTeam) => repository.persistSoloTeam(newTeam)
   )
 
   const persistBox = createPersistField(
     (state, newBox) => ({ ...state, box: newBox }),
-    (newBox) => repository.persistSoloBox(newBox),
+    (newBox) => repository.persistSoloBox(newBox)
   )
 
   const persistDefeatedGyms = createPersistField(
@@ -251,7 +249,7 @@ export function useRunStore() {
         updatedAt: Date.now(),
       },
     }),
-    (newGyms) => repository.persistSoloDefeatedGyms(newGyms),
+    (newGyms) => repository.persistSoloDefeatedGyms(newGyms)
   )
 
   const persistPinnedGym = createPersistField(
@@ -263,7 +261,7 @@ export function useRunStore() {
         updatedAt: Date.now(),
       },
     }),
-    (gymType) => repository.persistSoloPinnedGym(gymType),
+    (gymType) => repository.persistSoloPinnedGym(gymType)
   )
 
   async function resetTeamAndBox() {
@@ -281,8 +279,8 @@ export function useRunStore() {
         generationRules.value,
         teraEnabled.value,
         now,
-        now,
-      ),
+        now
+      )
     )
 
     setRunState(snapshot)
@@ -296,13 +294,13 @@ export function useRunStore() {
         repository.persistSoloPinnedGym(snapshot.pinnedGym),
         repository.persistSoloGenerationRules(snapshot.generationRules),
         repository.persistSoloGenerationRulesUpdatedAt(
-          snapshot.generationRulesUpdatedAt,
+          snapshot.generationRulesUpdatedAt
         ),
         repository.persistSoloTeraEnabled(snapshot.teraEnabled),
         repository.persistSoloTeraEnabledUpdatedAt(
-          snapshot.teraEnabledUpdatedAt,
+          snapshot.teraEnabledUpdatedAt
         ),
-      ]),
+      ])
     )
   }
 
@@ -373,14 +371,14 @@ export function useRunStore() {
           repository.persistSoloPinnedGym(sanitized.pinnedGym),
           repository.persistSoloGenerationRules(sanitized.generationRules),
           repository.persistSoloGenerationRulesUpdatedAt(
-            sanitized.generationRulesUpdatedAt,
+            sanitized.generationRulesUpdatedAt
           ),
           repository.persistSoloTeraEnabled(sanitized.teraEnabled),
           repository.persistSoloTeraEnabledUpdatedAt(
-            sanitized.teraEnabledUpdatedAt,
+            sanitized.teraEnabledUpdatedAt
           ),
         ]),
-      sanitized,
+      sanitized
     ).catch((err) => console.error('Failed to persist remote snapshot:', err))
   }
 

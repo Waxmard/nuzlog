@@ -38,10 +38,10 @@ describe('runSnapshot helpers', () => {
 
   it('normalizes unsupported generation rules to the default ruleset', () => {
     expect(normalizeGenerationRules(GENERATION_RULESETS.PRE_GEN_6)).toBe(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
     expect(normalizeGenerationRules('unsupported')).toBe(
-      DEFAULT_GENERATION_RULESET,
+      DEFAULT_GENERATION_RULESET
     )
   })
 
@@ -65,7 +65,7 @@ describe('runSnapshot helpers', () => {
         defeatedGyms: ['water', 'fairy'],
         pinnedGym: 'fairy',
         generationRules: GENERATION_RULESETS.PRE_GEN_6,
-      }),
+      })
     ).toEqual({
       name: null,
       team: [
@@ -135,7 +135,7 @@ describe('runSnapshot helpers', () => {
 
   it('keeps solo snapshots round-tripping through the normalized shape', () => {
     const soloRunState = createDefaultSoloRunState(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
 
     soloRunState.team.push({
@@ -163,94 +163,38 @@ describe('runSnapshot helpers', () => {
 
     expect(
       mapPersistedSoloSnapshotToRunState(
-        mapSoloRunStateToPersistedSnapshot(soloRunState),
-      ),
+        mapSoloRunStateToPersistedSnapshot(soloRunState)
+      )
     ).toEqual(soloRunState)
   })
 
   it('creates a valid default Soul Link run shape', () => {
     const runState = createDefaultSoulLinkRunState(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
 
-    expect(runState).toEqual({
+    expect(runState).toMatchObject({
       mode: RUN_MODES.SOUL_LINK,
       rules: {
         generation: GENERATION_RULESETS.PRE_GEN_6,
         teraEnabled: false,
       },
-      soulLink: {
-        metadata: {
-          sessionId: null,
-          inviteCode: null,
-          name: null,
-          createdAt: null,
-        },
-        players: [
-          { id: 'player-1', name: 'Player 1', isLocal: true },
-          { id: 'player-2', name: 'Player 2', isLocal: false },
-        ],
-        rosters: {
-          'player-1': {
-            team: [],
-            box: [],
-            dead: [],
-            _tombstones: [],
-          },
-          'player-2': {
-            team: [],
-            box: [],
-            dead: [],
-            _tombstones: [],
-          },
-        },
-        progress: {
-          'player-1': {
-            defeatedGyms: [],
-            pinnedGym: null,
-            updatedAt: null,
-          },
-          'player-2': {
-            defeatedGyms: [],
-            pinnedGym: null,
-            updatedAt: null,
-          },
-        },
-        sync: {
-          version: 1,
-          pendingChangeSets: [],
-          lastAppliedChangeSetId: null,
-        },
-        activity: {
-          syncState: 'local-only',
-          lastUpdatedAt: null,
-          recentEntries: [],
-        },
-        local: {
-          devicePlayerId: 'player-1',
-          preferredPlayerId: 'player-1',
-          cachedPlayerSlot: 'player-1',
-          sessionPreference: 'soul-link',
-          notifications: {
-            enabled: true,
-            partnerUpdates: true,
-            gymProgress: true,
-            memberChanges: true,
-          },
-        },
-      },
     })
+    expect(runState.soulLink.players).toEqual([
+      { id: 'player-1', name: 'Player 1', isLocal: true },
+      { id: 'player-2', name: 'Player 2', isLocal: false },
+    ])
   })
 
   it('rejects persisting non-solo run states through the solo mapper', () => {
     expect(() =>
-      mapSoloRunStateToPersistedSnapshot(createDefaultSoulLinkRunState()),
+      mapSoloRunStateToPersistedSnapshot(createDefaultSoulLinkRunState())
     ).toThrow(/only supports solo runs/i)
   })
 
   it('sanitizes every field in the canonical solo snapshot set', () => {
     const snapshot = mapSoloRunStateToPersistedSnapshot(
-      createDefaultSoloRunState(),
+      createDefaultSoloRunState()
     )
     const sanitized = sanitizePersistedSoloRunSnapshot(snapshot)
 

@@ -21,7 +21,7 @@ describe('generationRules helpers', () => {
     }
 
     expect(
-      sanitizeDraftActionForRules(draftAction, GENERATION_RULESETS.PRE_GEN_6),
+      sanitizeDraftActionForRules(draftAction, GENERATION_RULESETS.PRE_GEN_6)
     ).toMatchObject({
       berry: null,
       moves: ['grass'],
@@ -42,7 +42,7 @@ describe('generationRules helpers', () => {
     }
     const [sanitized, manual] = sanitizePokemonCollectionForRules(
       [garchompMegaZ, { ...garchompMegaZ, ability: 'Water Absorb' }],
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
 
     expect(sanitized).toMatchObject({
@@ -72,8 +72,8 @@ describe('generationRules helpers', () => {
     expect(
       sanitizePokemonCollectionForRules(
         collection,
-        GENERATION_RULESETS.PRE_GEN_6,
-      ),
+        GENERATION_RULESETS.PRE_GEN_6
+      )
     ).toEqual([
       expect.objectContaining({
         name: 'Tapu Fini',
@@ -88,15 +88,15 @@ describe('generationRules helpers', () => {
     expect(
       getMemberTypesForRules(
         { name: 'Xerneas', types: ['fairy'] },
-        GENERATION_RULESETS.PRE_GEN_6,
-      ),
+        GENERATION_RULESETS.PRE_GEN_6
+      )
     ).toEqual(['normal'])
 
     expect(
       getMemberTypesForRules(
         { name: 'Tapu Fini', types: ['water', 'fairy'] },
-        GENERATION_RULESETS.PRE_GEN_6,
-      ),
+        GENERATION_RULESETS.PRE_GEN_6
+      )
     ).toEqual(['water'])
   })
 })

@@ -89,16 +89,15 @@ const props = defineProps({
 
 const emit = defineEmits(['defeatGym', 'undefeatGym', 'swapSuggestion'])
 
-// Suggestion state
 const showSuggestions = ref(false)
 const canShowSuggestion = computed(
-  () => props.team.length > 0 && !props.draftActive,
+  () => props.team.length > 0 && !props.draftActive
 )
 
 const effectivePinnedGym = computed(() => props.pinnedType)
 
 const defeatedGymTypes = computed(() =>
-  props.defeatedGymsList.map((gym) => gym.type),
+  props.defeatedGymsList.map((gym) => gym.type)
 )
 
 const defeatedTypes = computed(() => new Set(defeatedGymTypes.value))
@@ -115,7 +114,7 @@ const globalSwap = computed(() => {
     props.box,
     defeatedGymTypes.value,
     effectivePinnedGym.value,
-    props.generationRules,
+    props.generationRules
   )
 })
 
@@ -123,7 +122,7 @@ const showSwapPreview = computed(
   () =>
     showSuggestions.value &&
     globalSwap.value &&
-    globalSwap.value.improvement >= 0,
+    globalSwap.value.improvement >= 0
 )
 
 const suggestionIndicator = computed(() => {
@@ -151,7 +150,6 @@ function handleSwapClick() {
   })
 }
 
-// Combine remaining and defeated gyms into a unified list, sorted by score (then berry tiebreaker)
 const unifiedGymsList = computed(() => {
   const remaining = props.remainingGyms.map((gym) => ({
     ...gym,
@@ -164,7 +162,6 @@ const unifiedGymsList = computed(() => {
   const combined = [...remaining, ...defeated]
 
   if (showSuggestions.value) {
-    // For each gym type, create a dummy monotype Pokemon and find its best swap improvement
     const withImprovement = combined.map((gym) => ({
       ...gym,
       defeated: false,
@@ -173,10 +170,9 @@ const unifiedGymsList = computed(() => {
         props.team,
         defeatedGymTypes.value,
         effectivePinnedGym.value,
-        props.generationRules,
+        props.generationRules
       ),
     }))
-    // Sort by improvement descending, then current score ascending as tiebreaker
     withImprovement.sort((a, b) => {
       if (a.improvementScore !== b.improvementScore)
         return b.improvementScore - a.improvementScore
@@ -185,15 +181,13 @@ const unifiedGymsList = computed(() => {
     return withImprovement
   }
 
-  // Sort by score ascending, then by berry count ascending as tiebreaker
   combined.sort((a, b) => {
     if (a.score !== b.score) return a.score - b.score
     return (a.berryCount || 0) - (b.berryCount || 0)
   })
-  // Move pinned gym to first position if it exists
   if (effectivePinnedGym.value) {
     const pinnedIndex = combined.findIndex(
-      (gym) => gym.type === effectivePinnedGym.value,
+      (gym) => gym.type === effectivePinnedGym.value
     )
     if (pinnedIndex > 0) {
       const [pinned] = combined.splice(pinnedIndex, 1)
@@ -203,8 +197,6 @@ const unifiedGymsList = computed(() => {
   return combined
 })
 
-// Handle gym click - toggle between defeated and remaining
-// Also unpin if the clicked gym was pinned
 function handleGymClick(type) {
   if (effectivePinnedGym.value === type) {
     props.persistPinnedGym?.(null)
@@ -216,7 +208,6 @@ function handleGymClick(type) {
   }
 }
 
-// Handle pin - toggle pinned state
 function handlePin(type) {
   if (effectivePinnedGym.value === type) {
     props.persistPinnedGym?.(null)
@@ -262,7 +253,6 @@ function handlePin(type) {
   white-space: nowrap;
 }
 
-/* Pill chrome: only on viewports that neither media query below targets. */
 .suggestion-inline {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);

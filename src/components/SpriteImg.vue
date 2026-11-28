@@ -45,17 +45,14 @@ const currentSrc = ref('')
 const hdLoaded = ref(false)
 
 function getSmallSpriteUrl(hdUrl) {
-  // Default variant HD: .../official-artwork/25.png → /sprites/25.png (bundled)
   const defaultMatch = hdUrl.match(/\/other\/official-artwork\/(\d+\.png)$/)
   if (defaultMatch) return `/sprites/${defaultMatch[1]}`
 
-  // Shiny HD: .../official-artwork/shiny/25.png → remote small sprite
   const match = hdUrl.match(/\/other\/official-artwork\/(.+)$/)
   if (match) {
     return hdUrl.replace(`/other/official-artwork/${match[1]}`, `/${match[1]}`)
   }
 
-  // Female variants (already small URL, no HD)
   return null
 }
 
@@ -65,7 +62,6 @@ function loadHdSprite(hdUrl) {
     hdLoaded.value = true
     currentSrc.value = hdUrl
   }
-  // If HD fails, keep showing small sprite (no action needed)
   img.src = hdUrl
 }
 
@@ -74,7 +70,6 @@ function initSprite(hdUrl) {
   hdLoaded.value = false
 
   if (smallUrl) {
-    // Start with small sprite (likely pre-cached)
     currentSrc.value = smallUrl
     loadHdSprite(hdUrl)
   } else {
@@ -87,7 +82,6 @@ function onLoad() {
 }
 
 function onError() {
-  // If small sprite failed, try HD directly
   if (!hdLoaded.value && currentSrc.value !== props.src) {
     currentSrc.value = props.src
     return
@@ -104,7 +98,7 @@ watch(
   (newSrc) => {
     error.value = false
     initSprite(newSrc)
-  },
+  }
 )
 </script>
 

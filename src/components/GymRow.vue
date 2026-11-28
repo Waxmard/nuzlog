@@ -5,7 +5,6 @@
     @click="!suggestionMode && $emit('click', type)"
   >
     <div class="gym-card-inner" :style="rowBackgroundStyle">
-      <!-- Drag handle for pin -->
       <span
         v-if="!suggestionMode"
         class="drag-handle"
@@ -110,7 +109,7 @@ function onHandleTouchStart() {
 }
 
 const suggestionIndicator = computed(() =>
-  getSuggestionIndicator(props.improvementScore ?? 0),
+  getSuggestionIndicator(props.improvementScore ?? 0)
 )
 
 const scoreSymbol = computed(() => {
@@ -133,7 +132,7 @@ const rowBackgroundStyle = computed(() => {
 .gym-card {
   position: relative;
   width: 100%;
-  padding-bottom: 90%; /* Slightly shorter - Safari PWA grows to correct size */
+  padding-bottom: 90%;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
@@ -151,7 +150,7 @@ const rowBackgroundStyle = computed(() => {
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-lg);
-  border: 2px solid; /* color set via inline style */
+  border: 2px solid;
   color: var(--color-text-primary);
   transition: transform var(--transition-base), box-shadow var(--transition-base), opacity var(--transition-base);
 }

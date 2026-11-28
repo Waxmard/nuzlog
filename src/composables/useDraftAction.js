@@ -6,7 +6,6 @@ const draftAction = ref(null)
 const swapMode = ref(false)
 
 export function useDraftAction() {
-  // Actions
   function startAdd() {
     if (draftAction.value?.type === 'add') {
       return cancel()
@@ -116,7 +115,7 @@ export function useDraftAction() {
       const pokemonName = draftAction.value.pokemon?.name
       const previousMega = getMegaEvolution(
         pokemonName,
-        draftAction.value.megaForm,
+        draftAction.value.megaForm
       )
       const nextMega = getMegaEvolution(pokemonName, form)
 

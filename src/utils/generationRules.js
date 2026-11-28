@@ -12,7 +12,7 @@ import {
 
 export function getMemberTypesForRules(
   member,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (!member) return []
 
@@ -45,13 +45,13 @@ function sanitizeBerryAndMega(sanitized, pokemonName, ruleset) {
 
 export function sanitizePokemonMemberForRules(
   member,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   const sanitized = {
     ...member,
     types: getMemberTypesForRules(member, ruleset),
     moves: (member.moves || []).filter((type) =>
-      isTypeAvailable(type, ruleset),
+      isTypeAvailable(type, ruleset)
     ),
   }
 
@@ -61,16 +61,16 @@ export function sanitizePokemonMemberForRules(
 
 export function sanitizePokemonCollectionForRules(
   collection,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   return collection.map((member) =>
-    sanitizePokemonMemberForRules(member, ruleset),
+    sanitizePokemonMemberForRules(member, ruleset)
   )
 }
 
 export function sanitizeDraftActionForRules(
   draftAction,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (!draftAction) return null
 
@@ -85,7 +85,7 @@ export function sanitizeDraftActionForRules(
   }
 
   sanitized.moves = (sanitized.moves || []).filter((type) =>
-    isTypeAvailable(type, ruleset),
+    isTypeAvailable(type, ruleset)
   )
 
   sanitizeBerryAndMega(sanitized, sanitized.pokemon?.name, ruleset)
@@ -94,14 +94,14 @@ export function sanitizeDraftActionForRules(
 
 export function sanitizeDefeatedGymsForRules(
   defeatedGyms,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   return defeatedGyms.filter((type) => isTypeAvailable(type, ruleset))
 }
 
 export function sanitizePinnedGymForRules(
   pinnedGym,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   return isTypeAvailable(pinnedGym, ruleset) ? pinnedGym : null
 }

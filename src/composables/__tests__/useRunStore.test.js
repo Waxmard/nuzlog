@@ -26,10 +26,6 @@ vi.mock('../../services/localRunRepository.js', () => ({
   localRunRepository: repository,
 }))
 
-vi.mock('../../utils/spriteCache.js', () => ({
-  prefetchSprites: vi.fn(),
-}))
-
 vi.mock('../useSoloRunManager.js', () => ({
   useSoloRunManager: () => soloRunManager,
 }))
@@ -90,10 +86,10 @@ describe('useRunStore', () => {
 
     expect(() => store.team.value).toThrow(/only supports solo runs/i)
     await expect(store.persistTeam([])).rejects.toThrow(
-      /only supports solo runs/i,
+      /only supports solo runs/i
     )
     await expect(store.persistGenerationRules('current')).rejects.toThrow(
-      /only supports solo runs/i,
+      /only supports solo runs/i
     )
 
     expect(repository.persistSoloTeam).not.toHaveBeenCalled()
@@ -131,7 +127,7 @@ describe('useRunStore', () => {
     expect(repository.persistSoloDefeatedGyms).toHaveBeenCalledWith([])
     expect(repository.persistSoloPinnedGym).toHaveBeenCalledWith(null)
     expect(repository.persistSoloGenerationRules).toHaveBeenCalledWith(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
     expect(soloRunManager.persistActiveRunSnapshot).not.toHaveBeenCalled()
   })
@@ -184,7 +180,7 @@ describe('useRunStore', () => {
         teraEnabled: false,
         teraEnabledUpdatedAt: null,
       },
-      'test-run-1',
+      'test-run-1'
     )
   })
 
@@ -204,7 +200,6 @@ describe('useRunStore', () => {
       { id: 'team-2', name: 'Treecko' },
     ])
 
-    // Simulate run switch while persist is queued
     soloRunManager.activeRunId.value = 'run-b'
 
     firstTeamPersist.resolve()
@@ -214,7 +209,7 @@ describe('useRunStore', () => {
       expect.objectContaining({
         team: [{ id: 'team-2', name: 'Treecko' }],
       }),
-      'run-a',
+      'run-a'
     )
   })
 
@@ -237,7 +232,7 @@ describe('useRunStore', () => {
         teraEnabled: false,
         teraEnabledUpdatedAt: null,
       },
-      'test-run-1',
+      'test-run-1'
     )
   })
 
@@ -267,14 +262,14 @@ describe('useRunStore', () => {
     }
 
     const staleEnabled = mapSoloRunStateToPersistedSnapshot(
-      store.runState.value,
+      store.runState.value
     )
 
     await store.persistTeraEnabled(false)
     await store.persistTeraEnabled(true)
 
     const currentSnapshot = mapSoloRunStateToPersistedSnapshot(
-      store.runState.value,
+      store.runState.value
     )
     const merged = mergeSoloRemoteState(staleEnabled, currentSnapshot)
 
@@ -300,7 +295,7 @@ describe('useRunStore', () => {
     expect(
       soloRunManager.persistActiveRunSnapshot.mock.calls
         .at(-1)[0]
-        .team.map((member) => member.teraType),
+        .team.map((member) => member.teraType)
     ).toEqual([null, null])
 
     const settled = store.team.value

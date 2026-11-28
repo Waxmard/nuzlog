@@ -1,5 +1,3 @@
-// Type effectiveness chart
-// TYPE_CHART[attacking][defending] = multiplier
 export const TYPE_CHART = {
   normal: { rock: 0.5, ghost: 0, steel: 0.5 },
   fire: {

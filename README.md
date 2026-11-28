@@ -1,12 +1,10 @@
-# Pokemon Team Weakness Calculator
+# Nuzlog
 
-A PWA for calculating team weaknesses against gym types. Built with Vue 3 +
-Vite. Works on mobile and desktop.
+An iPhone app for calculating team weaknesses against gym types. A Vue 3 +
+Vite app wrapped in a Capacitor iOS shell.
 
 Works for any Pokemon game. Especially useful for romhacks with randomized
 gym types.
-
-**[Try it live](https://pokemon-team-status.pages.dev)**
 
 ## Quick Start
 
@@ -15,10 +13,10 @@ npm install
 npm run dev
 ```
 
-To run locally on your phone:
+To install on a paired iPhone (requires Xcode):
 
 ```bash
-npx vite --host
+make ios
 ```
 
 ### Supabase (Soul Link sync)
@@ -30,7 +28,7 @@ anon key. Without these, the app runs in local-only mode (no online sync).
 
 - [How It Works](docs/how-it-works.md) - Scoring algorithm and Pokemon basics
 - [Developer Guide](docs/developer-guide.md) - Architecture and contributing
-- [Deployment](docs/deployment.md) - Cloudflare Pages setup and offline strategy
+- [Deployment](docs/deployment.md) - iOS build, TestFlight, and offline strategy
 
 ## Features
 
@@ -45,8 +43,7 @@ anon key. Without these, the app runs in local-only mode (no online sync).
 - Cloud backup for solo runs via invite codes
 - **Soul Link mode**: Shared two-player runs with paired catches, real-time
   sync via Supabase, and invite code sharing
-- Works fully offline (PWA)
-  - **iOS**: Must be added to Home Screen for offline support
+- Works offline with bundled default sprites (HD, shiny, and female art needs a network)
 
 ## Tech Stack
 
@@ -54,4 +51,4 @@ anon key. Without these, the app runs in local-only mode (no online sync).
 - Naive UI
 - IndexedDB (offline storage)
 - Supabase (Soul Link sync + Realtime)
-- PWA with Workbox
+- Capacitor (iOS shell)

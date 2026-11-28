@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { localRunRepository as repository } from '../services/localRunRepository.js'
-import { createSupabaseRepository } from '../services/supabaseRepository.js'
+import { supabaseRepository as repo } from '../services/supabaseRepository.js'
 import { cloneValue } from '../utils/clone.js'
 import {
   assertSoulLinkRunState,
@@ -13,7 +13,6 @@ import {
   emptyRoster,
   generateInviteCode,
   mergeRemoteState,
-  repairPairings,
   SOUL_LINK_PLAYER_IDS,
   SOUL_LINK_SYNC_STATES,
 } from '../utils/soulLinkModel.js'
@@ -21,7 +20,6 @@ import {
   assertPlayerIdInSet,
   assertRosterKey,
   assertUniquePlayerIds,
-  getPlayerIdsFromPlayers,
   normalizeCreateLocalRunOptions,
   normalizeLocalPreferences,
   normalizePlayers,
@@ -36,12 +34,6 @@ import { createSessionSync } from './useSessionSync.js'
 const internalRunState = ref(createDefaultSoulLinkRunState())
 const loadError = ref(false)
 
-let _supabaseRepo = null
-function getSupabaseRepository() {
-  if (!_supabaseRepo) _supabaseRepo = createSupabaseRepository()
-  return _supabaseRepo
-}
-
 function getSoulLinkRunState(context) {
   return assertSoulLinkRunState(internalRunState.value, context)
 }
@@ -55,9 +47,9 @@ function assertKnownPlayerId(playerId, context) {
     playerId,
     assertUniquePlayerIds(
       getSoulLinkState('Resolving Soul Link players').players,
-      'Resolving Soul Link players',
+      'Resolving Soul Link players'
     ),
-    context,
+    context
   )
 }
 
@@ -75,11 +67,10 @@ function buildPersistableSnapshot() {
       sync: sl.sync,
       activity: sl.activity,
       local: sl.local,
-    }),
+    })
   )
 }
 
-// Forward-declared so sync config can reference it before full definition
 let _setGenerationRules = null
 let _setTeraEnabled = null
 
@@ -94,7 +85,7 @@ const sync = createSessionSync({
     buildRemoteState(
       getSoulLinkState('Sync: building remote payload'),
       getSoulLinkRunState('Sync: building remote payload').rules.generation,
-      getSoulLinkRunState('Sync: building remote payload').rules.teraEnabled,
+      getSoulLinkRunState('Sync: building remote payload').rules.teraEnabled
     ),
   mergeRemote: (local, remote) => mergeRemoteState(local, remote),
   onRemoteUpdate: (session) => {
@@ -137,38 +128,37 @@ function updatePlayerRecord(collectionKey, playerId, nextValue) {
 }
 
 const runState = computed(() =>
-  cloneValue(getSoulLinkRunState('Accessing Soul Link run state')),
+  cloneValue(getSoulLinkRunState('Accessing Soul Link run state'))
 )
 const sessionMetadata = computed(() =>
-  cloneValue(getSoulLinkState('Accessing Soul Link session metadata').metadata),
+  cloneValue(getSoulLinkState('Accessing Soul Link session metadata').metadata)
 )
 const players = computed(() =>
-  cloneValue(getSoulLinkState('Accessing Soul Link players').players),
+  cloneValue(getSoulLinkState('Accessing Soul Link players').players)
 )
 const rosters = computed(() =>
-  cloneValue(getSoulLinkState('Accessing Soul Link rosters').rosters),
+  cloneValue(getSoulLinkState('Accessing Soul Link rosters').rosters)
 )
 const gymProgress = computed(() =>
-  cloneValue(getSoulLinkState('Accessing Soul Link gym progress').progress),
+  cloneValue(getSoulLinkState('Accessing Soul Link gym progress').progress)
 )
 const generationRules = computed(
   () =>
-    getSoulLinkRunState('Accessing Soul Link generation rules').rules
-      .generation,
+    getSoulLinkRunState('Accessing Soul Link generation rules').rules.generation
 )
 const teraEnabled = computed(
   () =>
     getSoulLinkRunState('Accessing Soul Link Tera Types setting').rules
-      .teraEnabled,
+      .teraEnabled
 )
 const localPreferences = computed(() =>
-  cloneValue(getSoulLinkState('Accessing local Soul Link preferences').local),
+  cloneValue(getSoulLinkState('Accessing local Soul Link preferences').local)
 )
 const activity = computed(() =>
-  cloneValue(getSoulLinkState('Accessing Soul Link activity').activity),
+  cloneValue(getSoulLinkState('Accessing Soul Link activity').activity)
 )
 const syncData = computed(() =>
-  cloneValue(getSoulLinkState('Accessing Soul Link sync state').sync),
+  cloneValue(getSoulLinkState('Accessing Soul Link sync state').sync)
 )
 
 function updateSessionMetadata(updates) {
@@ -183,7 +173,7 @@ function updateSessionMetadata(updates) {
 
 function setGenerationRules(nextGenerationRules) {
   const soulLinkRunState = getSoulLinkRunState(
-    'Setting Soul Link generation rules',
+    'Setting Soul Link generation rules'
   )
   const nextRules = normalizeGenerationRules(nextGenerationRules)
 
@@ -197,11 +187,11 @@ function setGenerationRules(nextGenerationRules) {
       ...soulLinkRunState.soulLink,
       rosters: sanitizeSoulLinkRostersForRules(
         soulLinkRunState.soulLink.rosters,
-        nextRules,
+        nextRules
       ),
       progress: sanitizeSoulLinkProgressForRules(
         soulLinkRunState.soulLink.progress,
-        nextRules,
+        nextRules
       ),
     },
   }
@@ -214,7 +204,7 @@ _setGenerationRules = setGenerationRules
 
 function setTeraEnabled(nextEnabled, clearedAt = Date.now()) {
   const soulLinkRunState = getSoulLinkRunState(
-    'Setting Soul Link Tera Types setting',
+    'Setting Soul Link Tera Types setting'
   )
   const nextTeraEnabled = !!nextEnabled
 
@@ -229,7 +219,7 @@ function setTeraEnabled(nextEnabled, clearedAt = Date.now()) {
       rosters: sanitizeSoulLinkRostersForTera(
         soulLinkRunState.soulLink.rosters,
         nextTeraEnabled,
-        clearedAt,
+        clearedAt
       ),
     },
   }
@@ -243,7 +233,7 @@ _setTeraEnabled = setTeraEnabled
 function updatePlayer(playerId, updates) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Updating a Soul Link player',
+    'Updating a Soul Link player'
   )
 
   updateSoulLinkState((soulLinkState) => ({
@@ -256,7 +246,7 @@ function updatePlayer(playerId, updates) {
             id: nextPlayerId,
             isLocal: player.isLocal,
           }
-        : player,
+        : player
     ),
   }))
 }
@@ -278,7 +268,7 @@ function setLocalPreferences(updates) {
   const soulLinkState = getSoulLinkState('Setting Soul Link local preferences')
   const { playerIdSet, localPlayerId } = normalizePlayers(
     soulLinkState.players,
-    'Setting Soul Link local preferences',
+    'Setting Soul Link local preferences'
   )
 
   updateSoulLinkState((currentSoulLinkState) => ({
@@ -296,7 +286,7 @@ function setLocalPreferences(updates) {
       },
       playerIdSet,
       localPlayerId,
-      'Setting Soul Link local preferences',
+      'Setting Soul Link local preferences'
     ),
   }))
 }
@@ -304,11 +294,11 @@ function setLocalPreferences(updates) {
 function addRosterMember(playerId, rosterKey, member) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Adding a Soul Link roster member',
+    'Adding a Soul Link roster member'
   )
   const nextRosterKey = assertRosterKey(
     rosterKey,
-    'Adding a Soul Link roster member',
+    'Adding a Soul Link roster member'
   )
   const playerRoster =
     getSoulLinkState('Adding a Soul Link roster member').rosters[
@@ -335,11 +325,11 @@ function addRosterMember(playerId, rosterKey, member) {
 function updateRosterMember(playerId, rosterKey, memberId, updates) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Updating a Soul Link roster member',
+    'Updating a Soul Link roster member'
   )
   const nextRosterKey = assertRosterKey(
     rosterKey,
-    'Updating a Soul Link roster member',
+    'Updating a Soul Link roster member'
   )
   const playerRoster =
     getSoulLinkState('Updating a Soul Link roster member').rosters[
@@ -356,7 +346,7 @@ function updateRosterMember(playerId, rosterKey, memberId, updates) {
             ownerPlayerId: nextPlayerId,
             updatedAt: Date.now(),
           }
-        : member,
+        : member
     ),
   })
 }
@@ -364,11 +354,11 @@ function updateRosterMember(playerId, rosterKey, memberId, updates) {
 function removeRosterMember(playerId, rosterKey, memberId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Removing a Soul Link roster member',
+    'Removing a Soul Link roster member'
   )
   const nextRosterKey = assertRosterKey(
     rosterKey,
-    'Removing a Soul Link roster member',
+    'Removing a Soul Link roster member'
   )
   const playerRoster =
     getSoulLinkState('Removing a Soul Link roster member').rosters[
@@ -378,7 +368,7 @@ function removeRosterMember(playerId, rosterKey, memberId) {
   updatePlayerRecord('rosters', nextPlayerId, {
     ...playerRoster,
     [nextRosterKey]: playerRoster[nextRosterKey].filter(
-      (member) => member.id !== memberId,
+      (member) => member.id !== memberId
     ),
     _tombstones: [
       ...(playerRoster._tombstones ?? []),
@@ -390,7 +380,7 @@ function removeRosterMember(playerId, rosterKey, memberId) {
 function updatePlayerGymProgress(playerId, updates) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Updating Soul Link gym progress',
+    'Updating Soul Link gym progress'
   )
   const playerProgress =
     getSoulLinkState('Updating Soul Link gym progress').progress[
@@ -420,7 +410,7 @@ function resetPlayerRoster(playerId) {
   updatePlayerRecord(
     'rosters',
     assertKnownPlayerId(playerId, 'Resetting a Soul Link roster'),
-    emptyRoster(),
+    emptyRoster()
   )
 }
 
@@ -428,14 +418,14 @@ function resetPlayerGymProgress(playerId) {
   updatePlayerRecord(
     'progress',
     assertKnownPlayerId(playerId, 'Resetting Soul Link gym progress'),
-    emptyProgress(),
+    emptyProgress()
   )
 }
 
 function getPlayerRoster(playerId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Accessing a Soul Link roster',
+    'Accessing a Soul Link roster'
   )
 
   const { _tombstones, dead, ...roster } =
@@ -447,7 +437,7 @@ function getPlayerRoster(playerId) {
 function getFullPlayerRoster(playerId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Accessing a full Soul Link roster',
+    'Accessing a full Soul Link roster'
   )
 
   const { _tombstones, ...roster } =
@@ -460,20 +450,20 @@ function getFullPlayerRoster(playerId) {
 function getPlayerGymProgress(playerId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Accessing Soul Link gym progress',
+    'Accessing Soul Link gym progress'
   )
 
   return cloneValue(
     getSoulLinkState('Accessing Soul Link gym progress').progress[
       nextPlayerId
-    ] ?? emptyProgress(),
+    ] ?? emptyProgress()
   )
 }
 
 function getPlayerDead(playerId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Accessing Soul Link dead roster',
+    'Accessing Soul Link dead roster'
   )
   const roster =
     getSoulLinkState('Accessing Soul Link dead roster').rosters[nextPlayerId] ??
@@ -484,11 +474,11 @@ function getPlayerDead(playerId) {
 function killRosterMember(playerId, rosterKey, memberId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Killing a Soul Link roster member',
+    'Killing a Soul Link roster member'
   )
   const nextRosterKey = assertRosterKey(
     rosterKey,
-    'Killing a Soul Link roster member',
+    'Killing a Soul Link roster member'
   )
   const playerRoster =
     getSoulLinkState('Killing a Soul Link roster member').rosters[
@@ -501,7 +491,7 @@ function killRosterMember(playerId, rosterKey, memberId) {
   updatePlayerRecord('rosters', nextPlayerId, {
     ...playerRoster,
     [nextRosterKey]: playerRoster[nextRosterKey].filter(
-      (m) => m.id !== memberId,
+      (m) => m.id !== memberId
     ),
     dead: [
       { ...cloneValue(member), updatedAt: Date.now() },
@@ -513,7 +503,7 @@ function killRosterMember(playerId, rosterKey, memberId) {
 function reviveRosterMember(playerId, memberId) {
   const nextPlayerId = assertKnownPlayerId(
     playerId,
-    'Reviving a Soul Link roster member',
+    'Reviving a Soul Link roster member'
   )
   const playerRoster =
     getSoulLinkState('Reviving a Soul Link roster member').rosters[
@@ -541,7 +531,7 @@ function setSyncState(nextSyncState) {
         ...soulLinkState.activity,
         syncState: nextSyncState,
       },
-    })),
+    }))
   )
 }
 
@@ -553,7 +543,7 @@ function setSyncVersion(nextVersion) {
         ...soulLinkState.sync,
         version: nextVersion,
       },
-    })),
+    }))
   )
 }
 
@@ -562,7 +552,7 @@ export function useSoulLinkStore() {
     const normalizedOptions = normalizeCreateLocalRunOptions(options)
     const baseRunState = createDefaultSoulLinkRunState(
       normalizedOptions.generationRules,
-      normalizedOptions.teraEnabled,
+      normalizedOptions.teraEnabled
     )
 
     internalRunState.value = {
@@ -620,14 +610,13 @@ export function useSoulLinkStore() {
   }
 
   async function createSession() {
-    const repo = getSupabaseRepository()
     const sessionId = generateUUID()
     const soulLinkState = getSoulLinkState('Creating a session')
     const currentRunState = getSoulLinkRunState('Creating a session')
     const remoteState = buildRemoteState(
       soulLinkState,
       currentRunState.rules.generation,
-      currentRunState.rules.teraEnabled,
+      currentRunState.rules.teraEnabled
     )
 
     let lastError = null
@@ -659,7 +648,6 @@ export function useSoulLinkStore() {
   }
 
   async function joinSession(inviteCode) {
-    const repo = getSupabaseRepository()
     const normalizedCode = inviteCode.toUpperCase().trim()
     const session = await repo.fetchSessionByInviteCode(normalizedCode)
 
@@ -679,7 +667,7 @@ export function useSoulLinkStore() {
       remoteState.players.length === 0
     ) {
       throw new Error(
-        'This session is not a Soul Link run. Check the invite code and try again.',
+        'This session is not a Soul Link run. Check the invite code and try again.'
       )
     }
     const remotePlayers = remoteState.players.map((player) => ({
@@ -738,7 +726,6 @@ export function useSoulLinkStore() {
     const sessionId = soulLinkState.metadata.sessionId
     if (!sessionId) return
 
-    const repo = getSupabaseRepository()
     await repo.deleteSession(sessionId)
 
     updateSessionMetadata({ sessionId: null, inviteCode: null })

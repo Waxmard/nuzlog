@@ -67,7 +67,7 @@ const emit = defineEmits(['edit', 'add'])
 const { generationRules } = useRunStore()
 
 const effectiveGenerationRules = computed(
-  () => props.generationRules ?? generationRules.value,
+  () => props.generationRules ?? generationRules.value
 )
 
 function handleClick() {
@@ -119,7 +119,7 @@ const cardBackgroundStyle = computed(() => {
   const opacity = 0.15
   const baseTypes = getMemberTypesForRules(
     props.pokemon,
-    effectiveGenerationRules.value,
+    effectiveGenerationRules.value
   )
   if (!baseTypes.length) return {}
 

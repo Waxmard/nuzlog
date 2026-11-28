@@ -3,16 +3,6 @@
 This app helps you build a balanced Pokemon team by calculating how well your
 team matches up against each type of gym.
 
-## What This App Does
-
-When facing a gym, you want to know: "Is my team prepared for this type?" This
-app answers that by scoring your team's defensive resilience and offensive
-coverage against all 18 Pokemon types.
-
-This is especially useful for romhacks with randomized gym types, where you
-can't predict what you'll face and having a well-rounded team matters more
-than in the base games.
-
 ## Pokemon Basics
 
 If you're not familiar with Pokemon, here's what you need to know:
@@ -77,7 +67,7 @@ Abilities can change the defensive calculation, for example:
 
 - **Immunities**: Levitate makes Ground deal 0x (becomes +2)
 - **Resistances**: Thick Fat halves Fire/Ice damage
-- **Weaknesses**: Dry Skin makes Fire deal 1.25x (treated as weakness)
+- **Weaknesses**: Dry Skin doubles Fire damage
 
 ### Special Moves
 
@@ -99,29 +89,7 @@ resistances—you wouldn't use a move that makes you weak to the opponent.
 
 When a Pokemon Mega Evolves and gains a new type, that type is treated like
 Protean: only resistances count, since you choose when to Mega Evolve.
-
-The catalog includes 48 classic Mega forms and 48 new form IDs from
-Legends: Z-A, Mega Dimension, and Champions, including cosmetic variants.
-Select Floette-Eternal, Magearna-Original, or a Tatsugiri appearance to use
-its matching Mega form. Among Zygarde forms, only Zygarde-Complete can
-Mega Evolve.
-
-Mega forms are final forms: the evolve button and chooser disappear after
-activation, including when you reopen the editor. Alternative Mega forms
-are choices before activation, not successive evolution stages. Final forms
-without Mega options also have no evolve button.
-
-Selecting a Mega form automatically selects its supported type-affecting
-ability. Unsupported abilities do not gain new battle mechanics. Pre-Gen 6
-rules disable Mega forms and clear matching automatic abilities.
-
-Changing species through search or evolution clears the Mega form and its
-matching automatic ability. A different manually selected ability remains.
-Reselecting the same species preserves its Mega form.
-
-Normal Mega thumbnails are bundled for offline use. Viewed shiny artwork
-is cached, including the HOME images used when shiny official artwork is
-unavailable.
+Pre-Gen 6 rules disable Mega forms.
 
 ### Berry Tiebreaker
 
@@ -158,8 +126,8 @@ swap improves each matchup, so you can see where the swap helps most.
 ### Pinned Gym Priority
 
 When a gym is pinned, all suggestion algorithms prioritize improving the pinned
-gym's score above everything else. The pinned gym score uses a higher cap (4)
-than normal gym scores (3), allowing suggestions to distinguish between good
+gym's score above everything else. The pinned gym score uses a higher cap (6)
+than normal gym scores (4), allowing suggestions to distinguish between good
 and excellent coverage for the gym you care about most. The normal algorithm
 (undefeated gyms first, then all gyms) serves as a tiebreaker.
 

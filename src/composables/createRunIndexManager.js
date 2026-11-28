@@ -45,14 +45,14 @@ export function createRunIndexManager({
   const runList = computed(() => {
     if (!runIndex.value) return []
     return [...runIndex.value.runs].sort(
-      (a, b) => new Date(b.updatedAt ?? 0) - new Date(a.updatedAt ?? 0),
+      (a, b) => new Date(b.updatedAt ?? 0) - new Date(a.updatedAt ?? 0)
     )
   })
 
   const activeRunId = computed(() => runIndex.value?.activeRunId ?? null)
   const activeRunSummary = computed(
     () =>
-      runIndex.value?.runs.find((run) => run.id === activeRunId.value) ?? null,
+      runIndex.value?.runs.find((run) => run.id === activeRunId.value) ?? null
   )
 
   async function persistIndexNow() {
@@ -61,7 +61,7 @@ export function createRunIndexManager({
 
   function mergeRunSummary(runId, summary) {
     const runs = runIndex.value.runs.map((run) =>
-      run.id === runId ? { ...run, ...summary } : run,
+      run.id === runId ? { ...run, ...summary } : run
     )
     runIndex.value = { ...runIndex.value, runs }
   }

@@ -121,7 +121,7 @@ describe('useSoloRunManager', () => {
         ],
         generationRules: DEFAULT_GENERATION_RULESET,
         createdAt: expect.any(String),
-      }),
+      })
     )
     expect(repository.persistSoloRunIndex).toHaveBeenCalledWith({
       activeRunId: 'solo-run-1',
@@ -148,7 +148,7 @@ describe('useSoloRunManager', () => {
     expect(repository.persistSoloDefeatedGyms).toHaveBeenCalledWith([])
     expect(repository.persistSoloPinnedGym).toHaveBeenCalledWith(null)
     expect(repository.persistSoloGenerationRules).toHaveBeenCalledWith(
-      DEFAULT_GENERATION_RULESET,
+      DEFAULT_GENERATION_RULESET
     )
     expect(repository.persistSoloRun).toHaveBeenCalledWith(
       'solo-run-1',
@@ -160,11 +160,11 @@ describe('useSoloRunManager', () => {
         pinnedGym: null,
         generationRules: DEFAULT_GENERATION_RULESET,
         createdAt: expect.any(String),
-      }),
+      })
     )
   })
 
-  it('syncs the active run snapshot while preserving existing metadata', async () => {
+  it('syncs the active run snapshot, including reactive input, while preserving existing metadata', async () => {
     const existingIndex = {
       activeRunId: 'solo-run-9',
       runs: [
@@ -192,14 +192,16 @@ describe('useSoloRunManager', () => {
     const manager = useSoloRunManager()
 
     await manager.loadRunIndex()
-    await manager.persistActiveRunSnapshot({
-      team: [{ id: 'team-1', name: 'Mudkip' }],
-      box: [],
-      dead: [],
-      defeatedGyms: [],
-      pinnedGym: null,
-      generationRules: 'current',
-    })
+    await manager.persistActiveRunSnapshot(
+      reactive({
+        team: reactive([{ id: 'team-1', name: 'Mudkip' }]),
+        box: reactive([]),
+        dead: reactive([]),
+        defeatedGyms: reactive([]),
+        pinnedGym: null,
+        generationRules: 'current',
+      })
+    )
 
     expect(repository.persistSoloRun).toHaveBeenCalledWith(
       'solo-run-9',
@@ -217,7 +219,7 @@ describe('useSoloRunManager', () => {
             moves: [],
           }),
         ],
-      }),
+      })
     )
     expect(repository.persistSoloRunIndex).toHaveBeenCalledWith({
       activeRunId: 'solo-run-9',
@@ -282,7 +284,7 @@ describe('useSoloRunManager', () => {
             teraType: 'dragon',
           }),
         ],
-      }),
+      })
     )
   })
 
@@ -323,7 +325,6 @@ describe('useSoloRunManager', () => {
       updatedAt: originalUpdatedAt,
       teamCount: 0,
     })
-    // Renaming must not bump updatedAt, which drives runList's sort order.
     expect(manager.runList.value.map((run) => run.id)).toEqual([
       'newer-run',
       'solo-run-9',
@@ -355,7 +356,7 @@ describe('useSoloRunManager', () => {
               pinnedGym: null,
               generationRules: 'current',
             })
-          : Promise.resolve(null),
+          : Promise.resolve(null)
       )
 
       const { useSoloRunManager } = await import('../useSoloRunManager.js')
@@ -365,7 +366,7 @@ describe('useSoloRunManager', () => {
 
       expect(manager.activeRunId.value).toBe('valid-run')
       expect(repository.persistSoloRunIndex).toHaveBeenCalledWith(
-        expect.objectContaining({ activeRunId: 'valid-run' }),
+        expect.objectContaining({ activeRunId: 'valid-run' })
       )
     })
 
@@ -388,7 +389,7 @@ describe('useSoloRunManager', () => {
               pinnedGym: null,
               generationRules: 'current',
             })
-          : Promise.resolve(null),
+          : Promise.resolve(null)
       )
 
       const { useSoloRunManager } = await import('../useSoloRunManager.js')
@@ -398,7 +399,7 @@ describe('useSoloRunManager', () => {
 
       expect(manager.activeRunId.value).toBe('run-a')
       expect(repository.persistSoloRunIndex).toHaveBeenCalledWith(
-        expect.objectContaining({ activeRunId: 'run-a' }),
+        expect.objectContaining({ activeRunId: 'run-a' })
       )
     })
 
@@ -431,7 +432,7 @@ describe('useSoloRunManager', () => {
         'solo-run-1',
         expect.objectContaining({
           team: [expect.objectContaining({ name: 'Torchic' })],
-        }),
+        })
       )
     })
 
@@ -457,7 +458,7 @@ describe('useSoloRunManager', () => {
           dead: [],
           defeatedGyms: [],
           generationRules: DEFAULT_GENERATION_RULESET,
-        }),
+        })
       )
     })
 
@@ -475,7 +476,7 @@ describe('useSoloRunManager', () => {
       expect(manager.activeRunId.value).toBe('solo-run-1')
       expect(repository.persistSoloRun).toHaveBeenCalledWith(
         'solo-run-1',
-        expect.objectContaining({ team: [] }),
+        expect.objectContaining({ team: [] })
       )
     })
 
@@ -503,67 +504,6 @@ describe('useSoloRunManager', () => {
       expect(repository.persistSoloRunIndex).not.toHaveBeenCalled()
       expect(repository.persistSoloRun).not.toHaveBeenCalled()
     })
-  })
-
-  it('normalizes reactive solo snapshots before persisting them', async () => {
-    const existingIndex = {
-      activeRunId: 'solo-run-9',
-      runs: [
-        {
-          id: 'solo-run-9',
-          name: 'Emerald Solo',
-          createdAt: '2026-03-31T18:00:00.000Z',
-          updatedAt: '2026-04-01T12:00:00.000Z',
-          generationRules: 'current',
-          teamCount: 0,
-        },
-      ],
-    }
-    repository.loadSoloRunIndex.mockResolvedValue(existingIndex)
-    repository.loadSoloRun.mockResolvedValue({
-      team: [],
-      box: [],
-      dead: [],
-      defeatedGyms: [],
-      pinnedGym: null,
-      generationRules: 'current',
-    })
-
-    const { useSoloRunManager } = await import('../useSoloRunManager.js')
-    const manager = useSoloRunManager()
-
-    await manager.loadRunIndex()
-    await manager.persistActiveRunSnapshot(
-      reactive({
-        team: reactive([{ id: 'team-1', name: 'Mudkip' }]),
-        box: reactive([]),
-        dead: reactive([]),
-        defeatedGyms: reactive([]),
-        pinnedGym: null,
-        generationRules: 'current',
-      }),
-    )
-
-    expect(repository.persistSoloRun).toHaveBeenCalledWith(
-      'solo-run-9',
-      expect.objectContaining({
-        name: 'Emerald Solo',
-        createdAt: '2026-03-31T18:00:00.000Z',
-        generationRules: DEFAULT_GENERATION_RULESET,
-        pinnedGym: null,
-        defeatedGyms: [],
-        team: [
-          expect.objectContaining({
-            id: 'team-1',
-            name: 'Mudkip',
-            types: ['water'],
-            moves: [],
-          }),
-        ],
-        box: [],
-        dead: [],
-      }),
-    )
   })
 
   it('uses an explicit runId parameter over the current activeRunId', async () => {
@@ -611,7 +551,7 @@ describe('useSoloRunManager', () => {
         pinnedGym: null,
         generationRules: 'current',
       },
-      'solo-run-other',
+      'solo-run-other'
     )
 
     expect(repository.persistSoloRun).toHaveBeenCalledWith(
@@ -619,7 +559,7 @@ describe('useSoloRunManager', () => {
       expect.objectContaining({
         name: 'Other Run',
         team: [expect.objectContaining({ id: 'team-1', name: 'Mudkip' })],
-      }),
+      })
     )
   })
 })

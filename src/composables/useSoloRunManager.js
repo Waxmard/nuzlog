@@ -20,7 +20,7 @@ function extractRunSummary(snapshot) {
 
 function createDefaultSnapshot() {
   return mapSoloRunStateToPersistedSnapshot(
-    createDefaultSoloRunState(DEFAULT_GENERATION_RULESET),
+    createDefaultSoloRunState(DEFAULT_GENERATION_RULESET)
   )
 }
 
@@ -32,21 +32,18 @@ async function applySnapshotToStores(snapshot, generationRulesFallback = null) {
     repository.persistSoloDefeatedGyms(snapshot.defeatedGyms ?? []),
     repository.persistSoloPinnedGym(snapshot.pinnedGym ?? null),
     repository.persistSoloGenerationRules(
-      snapshot.generationRules ?? generationRulesFallback,
+      snapshot.generationRules ?? generationRulesFallback
     ),
     repository.persistSoloGenerationRulesUpdatedAt(
-      snapshot.generationRulesUpdatedAt ?? null,
+      snapshot.generationRulesUpdatedAt ?? null
     ),
     repository.persistSoloTeraEnabled(!!snapshot.teraEnabled),
     repository.persistSoloTeraEnabledUpdatedAt(
-      snapshot.teraEnabledUpdatedAt ?? null,
+      snapshot.teraEnabledUpdatedAt ?? null
     ),
   ])
 }
 
-// mapPersistedSoloSnapshotToRunState sanitizes internally — pass fields
-// through as-is (rather than re-listing each one) so new snapshot fields
-// don't silently get dropped on their way into per-run storage.
 function toPlainPersistedSnapshot(snapshot) {
   const normalizedSnapshot = mapSoloRunStateToPersistedSnapshot(
     mapPersistedSoloSnapshotToRunState({
@@ -57,7 +54,7 @@ function toPlainPersistedSnapshot(snapshot) {
       defeatedGyms: snapshot?.defeatedGyms ?? [],
       pinnedGym: snapshot?.pinnedGym ?? null,
       generationRules: snapshot?.generationRules ?? DEFAULT_GENERATION_RULESET,
-    }),
+    })
   )
 
   return JSON.parse(
@@ -65,7 +62,7 @@ function toPlainPersistedSnapshot(snapshot) {
       ...normalizedSnapshot,
       name: snapshot?.name ?? null,
       createdAt: snapshot?.createdAt ?? null,
-    }),
+    })
   )
 }
 
@@ -93,7 +90,7 @@ async function initializeRun(snapshot) {
 async function seedRunFromLegacyOrDefault() {
   const existing = await repository.loadSoloRunSnapshot(null)
   await initializeRun(
-    isEmptySoloRun(existing) ? createDefaultSnapshot() : existing,
+    isEmptySoloRun(existing) ? createDefaultSnapshot() : existing
   )
 }
 
@@ -116,9 +113,8 @@ async function repairRunIndex() {
     return
   }
 
-  // Ensure activeRunId points to an entry in runs
   const hasActiveEntry = runIndex.value.runs.some(
-    (r) => r.id === runIndex.value.activeRunId,
+    (r) => r.id === runIndex.value.activeRunId
   )
   if (!hasActiveEntry) {
     runIndex.value = {
@@ -127,16 +123,14 @@ async function repairRunIndex() {
     }
   }
 
-  // Check active run snapshot, then scan others if missing
   const validRunId = await findFirstValidRunId(
-    // Check active run first by putting it at the front
     [...runIndex.value.runs].sort((a, b) =>
       a.id === runIndex.value.activeRunId
         ? -1
         : b.id === runIndex.value.activeRunId
           ? 1
-          : 0,
-    ),
+          : 0
+    )
   )
 
   if (!validRunId) {
@@ -163,14 +157,11 @@ async function renameRun(runId, name) {
   if (!runIndex.value) return
 
   const runs = runIndex.value.runs.map((r) =>
-    r.id === runId ? { ...r, name } : r,
+    r.id === runId ? { ...r, name } : r
   )
   runIndex.value = { ...runIndex.value, runs }
   await persistIndexNow()
 
-  // Writes the snapshot name through the repository rather than
-  // persistRunSnapshot: a rename must not refresh the summary, because that
-  // would bump updatedAt and reorder the run list.
   const snapshot = await repository.loadSoloRun(runId)
   if (snapshot) {
     await repository.persistSoloRun(runId, { ...snapshot, name })
@@ -181,7 +172,7 @@ async function updateRunMeta(runId, meta) {
   if (!runIndex.value) return
 
   const runs = runIndex.value.runs.map((r) =>
-    r.id === runId ? { ...r, ...meta } : r,
+    r.id === runId ? { ...r, ...meta } : r
   )
   runIndex.value = { ...runIndex.value, runs }
   await persistIndexNow()

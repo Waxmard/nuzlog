@@ -81,40 +81,37 @@ describe('useSoulLinkHandlers', () => {
     mocks.findLinkedDeleteTarget.mockReturnValue(null)
   })
 
-  it('adds box drafts, reconciles pairing, and syncs', () => {
+  it.each([
+    ['addToBox', 'box'],
+    ['addToDead', 'dead'],
+  ])('adds %s drafts to %s, reconciles pairing, and syncs', (type, listName) => {
     mocks.store = createStore()
-    mocks.draft = createDraftMocks(createDraftAction({ type: 'addToBox' }))
+    mocks.draft = createDraftMocks(createDraftAction({ type }))
 
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     handlers.handleSoulLinkConfirmDraft()
 
     expect(mocks.store.addRosterMember).toHaveBeenCalledWith(
       'player-1',
-      'box',
+      listName,
       expect.objectContaining({
         speciesName: 'Eevee',
         ownerPlayerId: 'player-1',
         catchLocation: 'Route 1',
-      }),
+      })
     )
     expect(mocks.reconcileSoulLinkPairing).toHaveBeenCalledWith(
       'player-1',
       expect.any(String),
-      'box',
-      expect.any(Object),
-    )
-    expect(mocks.reconcileSoulLinkPairing).toHaveBeenCalledWith(
-      'player-1',
-      expect.any(String),
-      'box',
+      listName,
       expect.objectContaining({
         getPlayerRoster: mocks.store.getFullPlayerRoster,
-      }),
+      })
     )
   })
 
@@ -125,13 +122,13 @@ describe('useSoulLinkHandlers', () => {
         type: 'edit',
         isDeadPokemon: true,
         deadPokemonId: 'dead-1',
-      }),
+      })
     )
 
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     handlers.handleSoulLinkConfirmDraft()
@@ -144,48 +141,20 @@ describe('useSoulLinkHandlers', () => {
         speciesName: 'Eevee',
         nickname: 'Scout',
         catchLocation: 'Route 1',
-      }),
+      })
     )
     expect(mocks.reconcileSoulLinkPairing).toHaveBeenCalledWith(
       'player-1',
       'dead-1',
       'dead',
-      expect.any(Object),
+      expect.any(Object)
     )
   })
 
-  it('reconciles pairing immediately for add-to-dead drafts', () => {
-    mocks.store = createStore()
-    mocks.draft = createDraftMocks(createDraftAction({ type: 'addToDead' }))
-
-    const handlers = useSoulLinkHandlers(
-      ref('player-1'),
-      ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
-    )
-
-    handlers.handleSoulLinkConfirmDraft()
-
-    expect(mocks.store.addRosterMember).toHaveBeenCalledWith(
-      'player-1',
-      'dead',
-      expect.objectContaining({
-        speciesName: 'Eevee',
-        ownerPlayerId: 'player-1',
-        catchLocation: 'Route 1',
-      }),
-    )
-    expect(mocks.reconcileSoulLinkPairing).toHaveBeenCalledWith(
-      'player-1',
-      expect.any(String),
-      'dead',
-      expect.objectContaining({
-        getPlayerRoster: mocks.store.getFullPlayerRoster,
-      }),
-    )
-  })
-
-  it('redirects team adds to dead when the matched partner is dead', () => {
+  it.each([
+    'add',
+    'addToBox',
+  ])('redirects %s drafts to dead when the matched partner is dead', (type) => {
     mocks.store = createStore({
       getFullPlayerRoster: vi.fn((playerId) =>
         playerId === 'player-2'
@@ -194,15 +163,15 @@ describe('useSoulLinkHandlers', () => {
               box: [],
               dead: [{ id: 'partner-dead', catchLocation: 'Route 1' }],
             }
-          : { team: [], box: [], dead: [] },
+          : { team: [], box: [], dead: [] }
       ),
     })
-    mocks.draft = createDraftMocks(createDraftAction({ type: 'add' }))
+    mocks.draft = createDraftMocks(createDraftAction({ type }))
 
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     const result = handlers.handleSoulLinkConfirmDraft()
@@ -215,54 +184,20 @@ describe('useSoulLinkHandlers', () => {
         speciesName: 'Eevee',
         ownerPlayerId: 'player-1',
         catchLocation: 'Route 1',
-      }),
-    )
-    expect(mocks.reconcileSoulLinkPairing).toHaveBeenCalledWith(
-      'player-1',
-      expect.any(String),
-      'dead',
-      expect.objectContaining({
-        getPlayerRoster: mocks.store.getFullPlayerRoster,
-      }),
-    )
-  })
-
-  it('redirects box adds to dead when the matched partner is dead', () => {
-    mocks.store = createStore({
-      getFullPlayerRoster: vi.fn((playerId) =>
-        playerId === 'player-2'
-          ? {
-              team: [],
-              box: [],
-              dead: [{ id: 'partner-dead', catchLocation: 'Route 1' }],
-            }
-          : { team: [], box: [], dead: [] },
-      ),
-    })
-    mocks.draft = createDraftMocks(createDraftAction({ type: 'addToBox' }))
-
-    const handlers = useSoulLinkHandlers(
-      ref('player-1'),
-      ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
-    )
-
-    const result = handlers.handleSoulLinkConfirmDraft()
-
-    expect(result).toEqual({ placedInDead: true })
-    expect(mocks.store.addRosterMember).toHaveBeenCalledWith(
-      'player-1',
-      'dead',
-      expect.objectContaining({
-        speciesName: 'Eevee',
-        ownerPlayerId: 'player-1',
-        catchLocation: 'Route 1',
-      }),
+      })
     )
     expect(mocks.store.addRosterMember).not.toHaveBeenCalledWith(
       'player-1',
       'box',
-      expect.anything(),
+      expect.anything()
+    )
+    expect(mocks.reconcileSoulLinkPairing).toHaveBeenCalledWith(
+      'player-1',
+      expect.any(String),
+      'dead',
+      expect.objectContaining({
+        getPlayerRoster: mocks.store.getFullPlayerRoster,
+      })
     )
   })
 
@@ -283,7 +218,7 @@ describe('useSoulLinkHandlers', () => {
               box: [],
               dead: [{ id: 'partner-dead', catchLocation: 'Route 1' }],
             }
-          : { team: [], box: [], dead: [] },
+          : { team: [], box: [], dead: [] }
       ),
     })
     mocks.draft = createDraftMocks(createDraftAction({ type: 'add' }))
@@ -291,7 +226,7 @@ describe('useSoulLinkHandlers', () => {
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     const result = handlers.handleSoulLinkConfirmDraft()
@@ -314,7 +249,7 @@ describe('useSoulLinkHandlers', () => {
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     handlers.handleSoulLinkDeleteDeadPokemon({ id: 'dead-1' })
@@ -325,7 +260,7 @@ describe('useSoulLinkHandlers', () => {
       'dead',
       expect.objectContaining({
         getPlayerRoster: mocks.store.getFullPlayerRoster,
-      }),
+      })
     )
     expect(mocks.store.removeRosterMember).not.toHaveBeenCalled()
     expect(mocks.draft.cancel).not.toHaveBeenCalled()
@@ -345,7 +280,7 @@ describe('useSoulLinkHandlers', () => {
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     handlers.handleSoulLinkDeleteDeadPokemon({ id: 'dead-1' })
@@ -353,7 +288,7 @@ describe('useSoulLinkHandlers', () => {
     expect(mocks.store.removeRosterMember).toHaveBeenCalledWith(
       'player-1',
       'dead',
-      'dead-1',
+      'dead-1'
     )
     expect(mocks.draft.cancel).toHaveBeenCalledTimes(1)
   })
@@ -374,7 +309,7 @@ describe('useSoulLinkHandlers', () => {
     const handlers = useSoulLinkHandlers(
       ref('player-1'),
       ref('gen-6'),
-      ref([{ id: 'player-1' }, { id: 'player-2' }]),
+      ref([{ id: 'player-1' }, { id: 'player-2' }])
     )
 
     handlers.handleSoulLinkConfirmDraft()
@@ -385,7 +320,7 @@ describe('useSoulLinkHandlers', () => {
       expect.objectContaining({
         speciesName: 'Eevee',
         ownerPlayerId: 'player-1',
-      }),
+      })
     )
     expect(mocks.draft.enterSwapMode).toHaveBeenCalledTimes(1)
     expect(mocks.draft.cancel).not.toHaveBeenCalled()
@@ -394,7 +329,7 @@ describe('useSoulLinkHandlers', () => {
         type: 'edit',
         isBoxPokemon: true,
         boxPokemonId: expect.any(String),
-      }),
+      })
     )
   })
 })

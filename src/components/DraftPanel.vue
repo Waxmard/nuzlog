@@ -309,6 +309,7 @@ import {
 } from '../utils/pokemon.js'
 import { capitalize } from '../utils/string.js'
 import { getSuggestionIndicator } from '../utils/suggestion.js'
+import { later } from '../utils/timers.js'
 import {
   applyAbilityDefense,
   findBestSwap,
@@ -377,22 +378,20 @@ const {
   teraEnabled: storageTeraEnabled,
 } = useRunStore()
 
-// Use props when provided, fall back to solo store
 const effectiveBox = computed(() => props.box ?? storageBox.value)
 const effectiveDefeatedGyms = computed(
-  () => props.defeatedGyms ?? storageDefeatedGyms.value,
+  () => props.defeatedGyms ?? storageDefeatedGyms.value
 )
 const effectivePinnedGym = computed(
-  () => props.pinnedGym ?? storagePinnedGym.value,
+  () => props.pinnedGym ?? storagePinnedGym.value
 )
 const effectiveGenerationRules = computed(
-  () => props.generationRules ?? storageGenerationRules.value,
+  () => props.generationRules ?? storageGenerationRules.value
 )
 const effectiveTeraEnabled = computed(
-  () => props.teraEnabled ?? storageTeraEnabled.value,
+  () => props.teraEnabled ?? storageTeraEnabled.value
 )
 
-// Suggestion state
 const showSuggestion = ref(false)
 
 const canShowSuggestion = computed(() => {
@@ -400,7 +399,6 @@ const canShowSuggestion = computed(() => {
   const isEditing =
     draftAction.value.isTeamPokemon || draftAction.value.isBoxPokemon
   if (!isEditing) return false
-  // The opposite pool must have at least one member
   if (draftAction.value.isTeamPokemon) return effectiveBox.value.length > 0
   return props.team.length > 0
 })
@@ -415,9 +413,8 @@ const swapSuggestion = computed(() => {
   })
 
   if (isTeamMember) {
-    // Build a draft team reflecting the user's current edits
     const draftTeam = props.team.map((p) =>
-      p.id === currentMember.id ? currentMember : p,
+      p.id === currentMember.id ? currentMember : p
     )
     return findBestSwap(
       draftTeam,
@@ -426,7 +423,7 @@ const swapSuggestion = computed(() => {
       effectiveBox.value,
       effectiveDefeatedGyms.value,
       effectivePinnedGym.value,
-      effectiveGenerationRules.value,
+      effectiveGenerationRules.value
     )
   } else {
     return findBestSwap(
@@ -436,7 +433,7 @@ const swapSuggestion = computed(() => {
       props.team,
       effectiveDefeatedGyms.value,
       effectivePinnedGym.value,
-      effectiveGenerationRules.value,
+      effectiveGenerationRules.value
     )
   }
 })
@@ -444,7 +441,7 @@ const swapSuggestion = computed(() => {
 const suggestionIndicator = computed(() =>
   swapSuggestion.value
     ? getSuggestionIndicator(swapSuggestion.value.improvement)
-    : null,
+    : null
 )
 
 function toggleSuggestion() {
@@ -480,7 +477,6 @@ const pokemonInputRef = ref(null)
 function focusPokemonInput() {
   if (!pokemonInputRef.value) return
 
-  // Skip auto-focus on touch devices (iOS blocks async programmatic focus)
   if ('ontouchstart' in globalThis || navigator.maxTouchPoints > 0) return
 
   const focusInput = () => {
@@ -490,8 +486,7 @@ function focusPokemonInput() {
     }
   }
 
-  // Wait for scaleIn animation to complete (300ms + buffer)
-  setTimeout(focusInput, 320)
+  later(focusInput, 320)
 }
 
 const searchQuery = ref('')
@@ -502,14 +497,14 @@ const specialMoveQuery = ref('')
 const abilityQuery = ref('')
 
 const activeTypes = computed(() =>
-  getAllTypesForRules(effectiveGenerationRules.value),
+  getAllTypesForRules(effectiveGenerationRules.value)
 )
 
 const effectiveDraftPokemon = computed(() => {
   if (!draftAction.value?.pokemon?.name) return null
   return getPokemonDataForRules(
     draftAction.value.pokemon.name,
-    effectiveGenerationRules.value,
+    effectiveGenerationRules.value
   )
 })
 
@@ -528,7 +523,7 @@ watch(
     searchQuery.value = action.pokemon?.name || ''
     abilityQuery.value = action.ability || ''
   },
-  { immediate: true, deep: true },
+  { immediate: true, deep: true }
 )
 
 watch(effectiveGenerationRules, (ruleset) => {
@@ -548,7 +543,6 @@ const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
 
 onMounted(() => {
   nextTick(() => {
-    // Scroll page to top (mobile only — avoids jarring jumps on desktop)
     if (isTouchDevice) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
@@ -562,13 +556,12 @@ onMounted(() => {
 watch(
   () => draftAction.value?.pokemon,
   (newPokemon, oldPokemon) => {
-    // Focus when transitioning to no pokemon (new add action)
     if (!newPokemon && oldPokemon !== newPokemon) {
       nextTick(() => {
         focusPokemonInput()
       })
     }
-  },
+  }
 )
 
 const displayName = computed(() => draftAction.value?.nickname || '')
@@ -606,7 +599,7 @@ watch(
     }
     img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/female/${id}.png`
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const availableVariants = computed(() => {
@@ -636,12 +629,12 @@ const selectedSpriteUrl = computed(() => {
 function filterOptions(
   items,
   query,
-  { mapItem = (name) => ({ label: name, value: name }), limit } = {},
+  { mapItem = (name) => ({ label: name, value: name }), limit } = {}
 ) {
   if (!query) return limit ? [] : items.map(mapItem)
   const q = query.toLowerCase()
   const filtered = items.filter((item) =>
-    (typeof item === 'string' ? item : item.name).toLowerCase().includes(q),
+    (typeof item === 'string' ? item : item.name).toLowerCase().includes(q)
   )
   return (limit ? filtered.slice(0, limit) : filtered).map(mapItem)
 }
@@ -650,14 +643,14 @@ const autocompleteOptions = computed(() =>
   filterOptions(POKEMON_DATA, searchQuery.value, {
     mapItem: (p) => ({ label: p.name, value: p.name, pokemon: p }),
     limit: 20,
-  }),
+  })
 )
 
 const megaOptions = computed(() => {
   if (!effectiveDraftPokemon.value) return []
   return getMegaOptions(
     effectiveDraftPokemon.value.name,
-    effectiveGenerationRules.value,
+    effectiveGenerationRules.value
   )
 })
 
@@ -702,28 +695,27 @@ function evolveTo(option) {
     showEvolveOptions.value = false
     isEvolving.value = true
 
-    setTimeout(() => {
+    later(() => {
       updateMegaForm(option.form, option.types, option.spriteId)
     }, 400)
 
-    setTimeout(() => {
+    later(() => {
       isEvolving.value = false
     }, 1200)
     return
   }
 
-  // option is a plain string name here (mega options are objects, handled above)
   const pokemon = getPokemonDataForRules(option, effectiveGenerationRules.value)
   if (pokemon) {
     showEvolveOptions.value = false
     isEvolving.value = true
 
-    setTimeout(() => {
+    later(() => {
       updatePokemon(pokemon)
       searchQuery.value = pokemon.name
     }, 400)
 
-    setTimeout(() => {
+    later(() => {
       isEvolving.value = false
     }, 1200)
   }
@@ -736,9 +728,9 @@ const relevantBerries = computed(() => {
       attackType,
       getMemberTypesForRules(
         effectiveDraftPokemon.value,
-        effectiveGenerationRules.value,
+        effectiveGenerationRules.value
       ),
-      effectiveGenerationRules.value,
+      effectiveGenerationRules.value
     )
     mult = applyAbilityDefense(mult, attackType, draftAction.value.ability)
     return mult > 1
@@ -751,7 +743,6 @@ const relevantBerries = computed(() => {
     }))
     .filter((b) => b.label)
 
-  // Always include Nevermelt Ice if not already present
   if (!berries.some((b) => b.value === 'Nevermelt Ice')) {
     berries.push({
       label: 'Nevermelt Ice',
@@ -759,7 +750,6 @@ const relevantBerries = computed(() => {
       type: 'ice',
     })
   }
-  // Always include Air Balloon if not already present
   if (!berries.some((b) => b.value === 'Air Balloon')) {
     berries.push({
       label: 'Air Balloon',
@@ -779,7 +769,6 @@ function toggleMoveType(type) {
   const existingIndex = moves.indexOf(type)
 
   if (existingIndex === -1) {
-    // No cap on move count
     moves.push(type)
   } else {
     moves.splice(existingIndex, 1)
@@ -804,15 +793,15 @@ watch(
       updateTeraType(pokemon.types[0])
     }
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const specialMoveOptions = computed(() =>
-  filterOptions(SPECIAL_MOVE_NAMES, specialMoveQuery.value),
+  filterOptions(SPECIAL_MOVE_NAMES, specialMoveQuery.value)
 )
 
 const abilityAutocompleteOptions = computed(() =>
-  filterOptions(ABILITY_NAMES, abilityQuery.value),
+  filterOptions(ABILITY_NAMES, abilityQuery.value)
 )
 
 function onSelectAbility(value) {
@@ -894,12 +883,12 @@ function collectPartnerUnlinkedCatchLocations(partnerRoster) {
 function buildPartnerCatchLocationOptions(
   partnerLocations,
   ownLocations,
-  query,
+  query
 ) {
   return partnerLocations
     .filter((location) => locationMatchesQuery(location, query))
     .map((location) =>
-      createCatchLocationOption(location, ownLocations.has(location)),
+      createCatchLocationOption(location, ownLocations.has(location))
     )
 }
 
@@ -915,7 +904,7 @@ watch(
   (catchLocation) => {
     catchLocationQuery.value = catchLocation || ''
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const catchLocationOptions = computed(() => {
@@ -923,7 +912,7 @@ const catchLocationOptions = computed(() => {
   const editId = draftAction.value?.editId || draftAction.value?.boxPokemonId
   const ownLocations = collectOwnCatchLocations(props.team, props.box, editId)
   const partnerLocations = collectPartnerUnlinkedCatchLocations(
-    props.partnerRoster,
+    props.partnerRoster
   )
 
   return [
@@ -935,12 +924,11 @@ const catchLocationOptions = computed(() => {
 const matchedPartnerForLocation = computed(() => {
   if (!props.partnerRoster || !catchLocationQuery.value) return null
   const query = catchLocationQuery.value.toLowerCase()
-  // Include already-paired partner (same location, or directly paired by id)
   return props.partnerRoster.find(
     (m) =>
       m.catchLocation &&
       m.catchLocation.toLowerCase() === query &&
-      (!m.pairId || m.id === draftAction.value?.pairId),
+      (!m.pairId || m.id === draftAction.value?.pairId)
   )
 })
 
@@ -981,7 +969,7 @@ watch(
     showEvolveOptions.value = false
     showSpecialMoveDropdown.value = false
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 const autosaveSignature = computed(() => {
@@ -1011,7 +999,7 @@ watch(
   () => {
     lastAutosaveSignature.value = autosaveSignature.value
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 watch(autosaveSignature, (signature) => {
@@ -1025,7 +1013,7 @@ function onSelectPokemon(value) {
   if (pokemon) {
     updatePokemon(pokemon)
     const isNewAdd = ['add', 'addToBox', 'addToDead'].includes(
-      draftAction.value?.type,
+      draftAction.value?.type
     )
     if (isNewAdd && !draftAction.value.moves?.length) {
       draftAction.value.moves = [...pokemon.types]

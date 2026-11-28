@@ -47,7 +47,6 @@ export function useSoloDraftHandlers() {
   const swapOriginalState = ref(null)
 
   function captureSwapOriginal() {
-    // Only capture if not already captured (e.g., by enterAddReplaceMode)
     if (!swapOriginalState.value) {
       swapOriginalState.value = {
         team: JSON.parse(JSON.stringify(team.value)),
@@ -73,12 +72,12 @@ export function useSoloDraftHandlers() {
         team: sanitizeTeraTypeForCollection(
           swapOriginalState.value.team,
           false,
-          clearedAt,
+          clearedAt
         ),
         box: sanitizeTeraTypeForCollection(
           swapOriginalState.value.box,
           false,
-          clearedAt,
+          clearedAt
         ),
       }
     }
@@ -90,14 +89,14 @@ export function useSoloDraftHandlers() {
         persistTeam(
           sanitizePokemonCollectionForRules(
             swapOriginalState.value.team,
-            generationRules.value,
-          ),
+            generationRules.value
+          )
         ),
         persistBox(
           sanitizePokemonCollectionForRules(
             swapOriginalState.value.box,
-            generationRules.value,
-          ),
+            generationRules.value
+          )
         ),
       ])
     }
@@ -116,7 +115,7 @@ export function useSoloDraftHandlers() {
       !draftAction.value.isBoxPokemon
     ) {
       return team.value.map((p) =>
-        p.id === draftAction.value.editId ? draft : p,
+        p.id === draftAction.value.editId ? draft : p
       )
     }
     return team.value
@@ -130,18 +129,17 @@ export function useSoloDraftHandlers() {
     )
   })
 
-  // Score every gym once; the result is already sorted worst-first.
   const allGymScores = computed(() => {
     const effectiveTeam = hasDraft.value ? getDraftTeam() : team.value
     return scoreGyms(activeTypes.value, effectiveTeam, generationRules.value)
   })
 
   const remainingGyms = computed(() =>
-    allGymScores.value.filter((gym) => !defeatedGyms.value.includes(gym.type)),
+    allGymScores.value.filter((gym) => !defeatedGyms.value.includes(gym.type))
   )
 
   const defeatedGymsList = computed(() =>
-    allGymScores.value.filter((gym) => defeatedGyms.value.includes(gym.type)),
+    allGymScores.value.filter((gym) => defeatedGyms.value.includes(gym.type))
   )
 
   function swapInHandToTarget(targetPokemon) {
@@ -172,7 +170,7 @@ export function useSoloDraftHandlers() {
     if (!targetPokemon) return
 
     const newTeam = team.value.map((p) =>
-      p.id === targetId ? { ...inHandPokemon, id: boxPokemonId } : p,
+      p.id === targetId ? { ...inHandPokemon, id: boxPokemonId } : p
     )
 
     const newBoxMember = buildPokemonMember(targetPokemon, {
@@ -211,7 +209,7 @@ export function useSoloDraftHandlers() {
     if (!targetPokemon) return
 
     const newBox = box.value.map((p) =>
-      p.id === targetId ? { ...inHandPokemon, id: teamPokemonId } : p,
+      p.id === targetId ? { ...inHandPokemon, id: teamPokemonId } : p
     )
 
     const newTeamMember = buildPokemonMember(targetPokemon, {
@@ -221,7 +219,7 @@ export function useSoloDraftHandlers() {
     await Promise.all([
       persistBox(newBox),
       persistTeam(
-        team.value.map((p) => (p.id === teamPokemonId ? newTeamMember : p)),
+        team.value.map((p) => (p.id === teamPokemonId ? newTeamMember : p))
       ),
     ])
 
@@ -252,17 +250,14 @@ export function useSoloDraftHandlers() {
     }
 
     if (isTeamMember) {
-      // Editing team Pokemon A (currentId), candidate is box Pokemon B (candidateId)
       const teamPokemon = team.value.find((p) => p.id === currentId)
       const boxPokemon = box.value.find((p) => p.id === candidateId)
       if (!teamPokemon || !boxPokemon) return
 
-      // B goes to team where A was
       const newTeamMember = buildPokemonMember(boxPokemon, {
         source: 'team',
         id: candidateId,
       })
-      // A goes to box where B was
       const newBoxMember = buildPokemonMember(teamPokemon, {
         source: 'box',
         id: currentId,
@@ -270,14 +265,13 @@ export function useSoloDraftHandlers() {
 
       await Promise.all([
         persistTeam(
-          team.value.map((p) => (p.id === currentId ? newTeamMember : p)),
+          team.value.map((p) => (p.id === currentId ? newTeamMember : p))
         ),
         persistBox(
-          box.value.map((p) => (p.id === candidateId ? newBoxMember : p)),
+          box.value.map((p) => (p.id === candidateId ? newBoxMember : p))
         ),
       ])
 
-      // Set A as "in hand" box Pokemon for chain swapping
       startEditBox({
         id: newBoxMember.id,
         pokemonData: getRulesetPokemonData(teamPokemon.name),
@@ -285,7 +279,6 @@ export function useSoloDraftHandlers() {
         moves: [...(teamPokemon.moves || [])],
       })
     } else {
-      // Box editing: handleImmediateSwap already sets correct perspective
       await handleImmediateSwap(candidateId)
     }
 
@@ -295,7 +288,7 @@ export function useSoloDraftHandlers() {
 
   async function confirmBoxPokemonEdit() {
     const boxIndex = box.value.findIndex(
-      (p) => p.id === draftAction.value.boxPokemonId,
+      (p) => p.id === draftAction.value.boxPokemonId
     )
     const updatedPokemon = buildPokemonMember(draftAction.value, {
       id: draftAction.value.boxPokemonId,
@@ -358,8 +351,8 @@ export function useSoloDraftHandlers() {
       })
       await persistDead(
         dead.value.map((member) =>
-          member.id === action.deadPokemonId ? updatedMember : member,
-        ),
+          member.id === action.deadPokemonId ? updatedMember : member
+        )
       )
       return
     }
@@ -373,8 +366,8 @@ export function useSoloDraftHandlers() {
       team.value.map((member) =>
         member.id === action.editId
           ? buildPokemonMember(action, { id: action.editId })
-          : member,
-      ),
+          : member
+      )
     )
   }
 

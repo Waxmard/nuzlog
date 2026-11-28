@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { supabase } from '../supabaseClient.js'
-import { createSupabaseRepository } from '../supabaseRepository.js'
+import { supabaseRepository as repo } from '../supabaseRepository.js'
 
 const shouldRunIntegrationTests =
   import.meta.env.RUN_SUPABASE_INTEGRATION_TESTS === 'true'
@@ -22,8 +22,6 @@ function randomInviteCode() {
 }
 
 describeIf('supabaseRepository (integration)', () => {
-  const repo = createSupabaseRepository()
-
   it('creates and fetches a session by id', async () => {
     const sessionId = crypto.randomUUID()
     createdSessionIds.push(sessionId)
@@ -97,10 +95,8 @@ describeIf('supabaseRepository (integration)', () => {
       state: { v: 1 },
     })
 
-    // Push to version 2
     await repo.pushSessionState(sessionId, { v: 2 }, 1)
 
-    // Try pushing with stale version 1
     const result = await repo.pushSessionState(sessionId, { v: 'conflict' }, 1)
     expect(result).toEqual({ success: false, version: null })
   })
@@ -120,7 +116,6 @@ describeIf('supabaseRepository (integration)', () => {
     const fetched = await repo.fetchSessionById(sessionId)
     expect(fetched).toBeNull()
 
-    // Row still exists in database with deleted_at set
     const { data } = await supabase
       .from('sessions')
       .select()

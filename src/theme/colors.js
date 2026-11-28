@@ -1,31 +1,25 @@
 export const colors = {
-  // Base - Clean light palette
   background: '#f8f9fc',
   surface: '#ffffff',
   surfaceLight: '#f1f3f8',
   card: '#ffffff',
 
-  // Text hierarchy
   textPrimary: '#1a1d2e',
   textSecondary: '#5a5f7a',
   textMuted: '#9298b0',
 
-  // Accents - Adjusted for light bg readability
   primary: '#3b82f6',
   success: '#10b981',
   danger: '#ef4444',
   warning: '#f59e0b',
 
-  // Score colors
   positive: '#10b981',
   negative: '#ef4444',
 
-  // Borders
   border: 'rgba(0, 0, 0, 0.08)',
   borderLight: 'rgba(0, 0, 0, 0.04)',
 }
 
-// Naive UI theme overrides for light mode
 export const themeOverrides = {
   common: {
     primaryColor: colors.primary,

@@ -1,8 +1,8 @@
 node_modules/
 dist/
-dev-dist/
 *.local
 coverage/
 supabase/
 *secret*
 public/sprites/
+.verify/

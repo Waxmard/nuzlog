@@ -1,4 +1,4 @@
-# Contributing to pokemon-team-status
+# Contributing to nuzlog
 
 Thanks for contributing. This guide covers how a change flows from a branch to a release.
 
@@ -47,6 +47,6 @@ Every PR needs a human pass before it merges.
 
 On every push to `main`, [release-please](https://github.com/googleapis/release-please)
 reads the conventional commits since the last tag, bumps the version, updates
-`CHANGELOG.md`, and tags the release. Merging the release PR triggers the Cloudflare
-Pages deploy. This is why commit hygiene matters: every commit on `main` is read by the
+`CHANGELOG.md`, and tags the release. Merging the release PR triggers the TestFlight
+upload (`deploy-testflight.yml`). This is why commit hygiene matters: every commit on `main` is read by the
 release tooling.
