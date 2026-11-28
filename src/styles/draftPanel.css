@@ -319,7 +319,6 @@
   color: var(--color-text-muted);
 }
 
-/* Moves type grid (6 rows x 3 columns) */
 .moves-type-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -354,7 +353,6 @@
   filter: var(--drop-shadow-icon);
 }
 
-/* Berry grid (3 columns like move types) */
 .berry-type-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

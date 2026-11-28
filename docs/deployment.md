@@ -103,18 +103,8 @@ Without these, the app runs in local-only mode with no sync features.
 
 ### Database Setup
 
-Run this SQL in the Supabase Dashboard SQL Editor:
-
-```sql
-create table if not exists public.sessions (
-  id uuid primary key,
-  invite_code text not null unique,
-  state jsonb not null default '{}'::jsonb,
-  version integer not null default 1,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-```
+Apply the migrations in `supabase/migrations/` to your project (for example
+`supabase db push`).
 
 ### Enable Realtime
 
