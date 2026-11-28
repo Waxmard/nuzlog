@@ -40,13 +40,19 @@ Uses [Release Please](https://github.com/googleapis/release-please) with [conven
 
 ## UI verification
 
-- Drive the browser only when the user asks ("verify", "smoke test"), normally
-  once at the end of a branch. Then follow
+- After a task that changed a file listed in the Source map of
+  `.agents/skills/verify-nuzlog/features/README.md`, drive the matching
+  feature files once: after the last edit, after the normal checks pass, at
+  most two feature files, picked by the rule under that table. Follow
   `.agents/skills/verify-nuzlog/SKILL.md` and report the evidence paths and
   what was not driven.
-- When a change moves UI behavior or labels, update the matching
-  `.agents/skills/verify-nuzlog/features/*.md` file in the same change,
-  without driving it.
+- A task that changed no file in the Source map needs no drive.
+- The full sweep runs only when the user asks, normally once at the end of a
+  branch.
+- When a change moves UI behavior or labels, update the matching feature file
+  in the same change, before driving it.
+- A new component needs a Source map row; `npm run feature-map` fails without
+  one.
 
 ## Architecture
 

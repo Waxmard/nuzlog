@@ -1,6 +1,6 @@
 ---
 name: verify-nuzlog
-description: Use only when the user asks to "verify", "smoke test", "show me a screenshot", or "audit the verify skill", normally once at the end of a branch: starts a dedicated dev server, drives the app in omp's browser at iPhone size, and captures evidence.
+description: Use after a task changed a file in the Source map of features/README.md, or when the user asks to "verify", "smoke test", "show me a screenshot", or "audit the verify skill": starts a dedicated dev server, drives the matching feature files in omp's browser at iPhone size, and captures evidence.
 ---
 
 # Verify Nuzlog in the browser
@@ -37,7 +37,14 @@ Close the tab, then run `make verify-down` after the last drive and after every 
 
 ## Feature map
 
-[features/README.md](features/README.md) indexes one file per feature area. A branch's coverage set is the feature files matching what it changed (`git diff main...HEAD --stat` shows the touched components): drive every journey in those files, or the full sweep when asked. Update a feature file in the same change that moves its behavior or labels, without driving. `npm run feature-map` (also in `npm run ci` and the pre-commit hook) fails when a file is missing from the index or a written `` `aria/…` `` label or `` `#…` `` id is no longer in `src`.
+[features/README.md](features/README.md) indexes one file per feature area and holds the Source map: which feature files each source file maps to.
+
+- After a task: once, after the last edit and after the normal checks pass, drive at most two feature files picked by the rule under the Source map. Drive every journey in each picked file. List the other matching files as not driven. A task that changed no mapped file needs no drive.
+- Full sweep: only on request, normally once at the end of a branch.
+- A drive bullet fails: if the task meant to change that behavior or label, fix the feature file and re-drive that bullet once. Otherwise the task broke the app: fix the code, rerun the normal checks, and re-drive that bullet once. Still failing after that: stop and report it with the screenshot path.
+- Update a feature file in the same change that moves its behavior or labels.
+
+`npm run feature-map` (also in `npm run ci` and the pre-commit hook) fails when a feature file is missing from the index, a written `` `aria/…` `` label or `` `#…` `` id is no longer in `src`, or the Source map is missing a component or names a path or feature file that does not exist.
 
 ## Upkeep
 

@@ -43,7 +43,7 @@ The reset runs only before a file's first journey, never in the middle of one. A
 
 ## Full sweep order
 
-Run the index top to bottom. Each file resets to the baseline first.
+Only on request ("verify everything", "audit the verify skill"), normally once at the end of a branch. Run the index top to bottom. Each file resets to the baseline first.
 
 ## Index
 
@@ -54,6 +54,40 @@ Run the index top to bottom. Each file resets to the baseline first.
 - [death-box](death-box.md): killing a Pokemon, the death box view, reviving, deleting
 - [runs](runs.md): new solo run, switching runs, deleting a run, run mode restored on reload
 - [soul-link](soul-link.md): local Soul Link run, viewing the other player, player names, paired catches, linked delete
+
+## Source map
+
+Which feature files to drive when a source file changes. A changed file with no row needs no drive. `npm run feature-map` fails when `src/App.vue` or a file in `src/components/` has no row, when a row's path does not exist, or when a row names a feature file that does not exist.
+
+| Source | Feature files |
+|---|---|
+| `src/App.vue` | `shell-and-options.md`, `runs.md`, `soul-link.md` |
+| `src/components/AppHeader.vue` | `shell-and-options.md` |
+| `src/components/DialogActionSection.vue` | `shell-and-options.md` |
+| `src/components/DialogShell.vue` | `shell-and-options.md` |
+| `src/components/DraftPanel.vue` | `draft-panel.md` |
+| `src/components/GymColumn.vue` | `gyms-and-suggestions.md` |
+| `src/components/GymColumns.vue` | `gyms-and-suggestions.md` |
+| `src/components/GymRow.vue` | `gyms-and-suggestions.md` |
+| `src/components/PokemonPreview.vue` | `draft-panel.md` |
+| `src/components/SessionDialog.vue` | `death-box.md`, `runs.md`, `soul-link.md` |
+| `src/components/SoulLinkPlayerView.vue` | `soul-link.md` |
+| `src/components/SpriteImg.vue` | `team-and-box.md` |
+| `src/components/SuggestionPill.vue` | `gyms-and-suggestions.md` |
+| `src/components/TeamSection.vue` | `team-and-box.md`, `death-box.md` |
+| `src/components/TeamSlot.vue` | `team-and-box.md` |
+| `src/composables/useDraftAction.js` | `draft-panel.md` |
+| `src/composables/useRunModeStore.js` | `runs.md` |
+| `src/composables/useRunOrchestration.js` | `runs.md` |
+| `src/composables/useSoloDraftHandlers.js` | `team-and-box.md` |
+| `src/composables/useSoloRunManager.js` | `runs.md` |
+| `src/composables/useSoulLinkHandlers.js` | `soul-link.md` |
+
+Picking what to drive after a change:
+
+1. List the files the task changed that have a row.
+2. Count, per feature file, how many of those rows name it.
+3. Drive the two feature files with the highest count; break ties by their order in the Index. Report every other matching feature file as not driven.
 
 ## Entry contract
 
