@@ -59,8 +59,10 @@ while playing Pokemon on a handheld device.
 
 ### Bundled Assets
 
-The web build and all sprites ship inside the app, so no network is needed
-after install. `scripts/download-sprites.mjs` (run by the `prebuild` npm
+The web build, the default Pokemon sprites, and the berry and item sprites
+ship inside the app. HD, shiny, female, and Mega HD artwork still loads from
+the PokeAPI sprites repository, so those images need a network the first time.
+`scripts/download-sprites.mjs` (run by the `prebuild` npm
 script) downloads Pokemon sprites from the PokeAPI sprites repository into
 `public/sprites/` and berry and item sprites into `public/sprites/items/`.
 Files already present are skipped. Vite copies them into `dist/`, and

@@ -89,24 +89,33 @@ for (let i = 0; i < ids.length; i += batchSize) {
 
 mkdirSync(join(SPRITES_DIR, 'items'), { recursive: true })
 
+let itemsFailed = 0
+
 await Promise.all(
   [...BERRY_NAMES, ...ITEM_NAMES].map(async (name) => {
     const file = basename(getBerrySprite(name))
     const dest = join(SPRITES_DIR, 'items', file)
     if (existsSync(dest)) return
-    const res = await fetchWithRetry(
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${file}`,
-    )
-    if (!res.ok) {
-      console.warn(`  SKIP items/${file} — HTTP ${res.status}`)
-      failed++
-      return
+    try {
+      const res = await fetchWithRetry(
+        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${file}`,
+      )
+      if (!res.ok) {
+        console.warn(`  SKIP items/${file} — HTTP ${res.status}`)
+        itemsFailed++
+        return
+      }
+      writeFileSync(dest, Buffer.from(await res.arrayBuffer()))
+      downloaded++
+    } catch (err) {
+      console.warn(`  FAIL items/${file} — ${err.message}`)
+      itemsFailed++
     }
-    writeFileSync(dest, Buffer.from(await res.arrayBuffer()))
-    downloaded++
   }),
 )
 
+failed += itemsFailed
 console.log(
   `\nDone: ${downloaded} downloaded, ${skipped} skipped, ${failed} failed`,
 )
+if (itemsFailed) process.exitCode = 1

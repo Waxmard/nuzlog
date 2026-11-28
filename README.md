@@ -43,7 +43,7 @@ anon key. Without these, the app runs in local-only mode (no online sync).
 - Cloud backup for solo runs via invite codes
 - **Soul Link mode**: Shared two-player runs with paired catches, real-time
   sync via Supabase, and invite code sharing
-- Works fully offline
+- Works offline with bundled default sprites (HD, shiny, and female art needs a network)
 
 ## Tech Stack
 
