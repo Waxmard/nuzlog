@@ -8,3 +8,8 @@ pre-commit:
     line-limit:
       glob: "*.{js,vue,mjs}"
       run: bash scripts/check-line-limit.sh {staged_files}
+    feature-map:
+      glob:
+        - "src/**/*.{js,vue}"
+        - ".agents/skills/verify-nuzlog/features/*.md"
+      run: node scripts/check-feature-map.mjs

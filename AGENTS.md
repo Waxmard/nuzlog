@@ -8,6 +8,7 @@ This file provides guidance to AI agents when working with code in this reposito
 - `npm run build` - Production build
 - `make ios` - Build, sync, and install a signed Release build on the paired iPhone
 - `npm run preview` - Preview production build
+- `make verify-up` / `make verify-down` - Start and stop the verification dev server on port 5198 (Supabase off)
 
 ## Linting
 
@@ -15,6 +16,7 @@ This file provides guidance to AI agents when working with code in this reposito
 - `npm run lint:fix` - Auto-fix linting and formatting issues
 - `npm run format` - Format all source files
 - `npx markdownlint-cli2 '**/*.md'` - Lint markdown files
+- `npm run feature-map` - Check the verify feature files against `src`
 
 ## Release Process
 
@@ -33,8 +35,18 @@ Uses [Release Please](https://github.com/googleapis/release-please) with [conven
 - Keep changes minimal and focused on what's requested
 - Prefer editing existing files over creating new abstractions
 - Do not run git add, commit, or push commands
-- Do not run npm run dev (user will run it themselves)
+- Do not run npm run dev (user will run it themselves); `make verify-up` is the exception: it starts its own server on port 5198 and `make verify-down` stops it
 - When editing markdown files, run `npx markdownlint-cli2 <file>` to check for lint errors
+
+## UI verification
+
+- Drive the browser only when the user asks ("verify", "smoke test"), normally
+  once at the end of a branch. Then follow
+  `.agents/skills/verify-nuzlog/SKILL.md` and report the evidence paths and
+  what was not driven.
+- When a change moves UI behavior or labels, update the matching
+  `.agents/skills/verify-nuzlog/features/*.md` file in the same change,
+  without driving it.
 
 ## Architecture
 

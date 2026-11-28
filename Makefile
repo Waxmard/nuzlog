@@ -11,3 +11,6 @@ ios:
 	xcrun devicectl list devices --timeout 10
 	xcrun devicectl device install app --device "$(IOS_DEVICE)" ios/DerivedData/Build/Products/Release-iphoneos/App.app
 	xcrun devicectl device process launch --device "$(IOS_DEVICE)" "$(IOS_BUNDLE_ID)"
+
+verify-%:
+	bash scripts/verify.sh $*

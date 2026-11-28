@@ -5,3 +5,4 @@ coverage/
 supabase/
 *secret*
 public/sprites/
+.verify/
