@@ -1,4 +1,3 @@
-import { supabase } from '../services/supabaseClient.js'
 import { supabaseRepository as repo } from '../services/supabaseRepository.js'
 
 export function createSessionSync(config) {

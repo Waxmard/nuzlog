@@ -73,6 +73,17 @@
           }
         }
       }
+    },
+    {
+      "includes": ["**/*.js"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "error",
+            "noUnusedVariables": "error"
+          }
+        }
+      }
     }
   ]
 }

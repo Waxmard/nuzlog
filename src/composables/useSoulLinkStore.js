@@ -13,7 +13,6 @@ import {
   emptyRoster,
   generateInviteCode,
   mergeRemoteState,
-  repairPairings,
   SOUL_LINK_PLAYER_IDS,
   SOUL_LINK_SYNC_STATES,
 } from '../utils/soulLinkModel.js'
@@ -21,7 +20,6 @@ import {
   assertPlayerIdInSet,
   assertRosterKey,
   assertUniquePlayerIds,
-  getPlayerIdsFromPlayers,
   normalizeCreateLocalRunOptions,
   normalizeLocalPreferences,
   normalizePlayers,
