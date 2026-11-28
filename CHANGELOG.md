@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/Waxmard/nuzlog/compare/v1.8.1...v1.9.0) (2026-11-28)
+
+
+### Features
+
+* ship as Nuzlog iOS app with offline sprites ([#142](https://github.com/Waxmard/nuzlog/issues/142)) ([3f9147f](https://github.com/Waxmard/nuzlog/commit/3f9147f97b61b9ddad674ef8a11a36aeded81b05))
+
 ## [1.8.1](https://github.com/Waxmard/pokemon-team-status/compare/v1.8.0...v1.8.1) (2026-10-06)
 
 
