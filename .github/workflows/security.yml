@@ -17,7 +17,7 @@ jobs:
   semgrep:
     runs-on: ubuntu-latest
     container:
-      image: semgrep/semgrep:1.169.0
+      image: semgrep/semgrep:1.187.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -40,6 +40,7 @@ jobs:
         env:
           TRIVY_INCLUDE_DEV_DEPS: 'true'
         with:
+          version: v0.76.2
           scan-type: fs
           scan-ref: .
           format: sarif

@@ -37,10 +37,10 @@
     "@biomejs/biome": "2.4.14",
     "@capacitor/cli": "^8.6.2",
     "@vitejs/plugin-vue": "^6.0.6",
-    "@vitest/coverage-v8": "^5.0.2",
+    "@vitest/coverage-v8": "^5.1.1",
     "lefthook": "^2",
     "vite": "^7.3.2",
-    "vitest": "^5.0.2"
+    "vitest": "^5.1.1"
   },
   "allowScripts": {
     "fsevents@2.3.3": true,
