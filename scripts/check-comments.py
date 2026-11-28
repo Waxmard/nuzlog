@@ -21,7 +21,7 @@ SUPPRESSION_RE = re.compile(
 )
 ALLOWED_SUPPRESSIONS: set[str] = set()
 TARGET_SUFFIXES = frozenset(
-    {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".svelte", ".vue"}
+    {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".svelte", ".vue", ".css"}
 )
 REGEX_PRECEDERS = frozenset("(,=:[!&|?{};+-*%~^")
 REGEX_KEYWORDS = frozenset(
@@ -175,6 +175,11 @@ def comments_in(path: Path, text: str) -> list[tuple[int, str]]:
         return [(t.start[0], t.string) for t in tokens if t.type == tokenize.COMMENT]
     if path.suffix in (".svelte", ".vue"):
         return scan_svelte_comments(text)
+    if path.suffix == ".css":
+        return [
+            (text.count("\n", 0, css.start()) + 1, css.group())
+            for css in CSS_COMMENT_RE.finditer(text)
+        ]
     return scan_js_comments(text)
 
 

@@ -15,7 +15,7 @@ pre-commit:
         - ".agents/skills/verify-nuzlog/features/*.md"
       run: node scripts/check-feature-map.mjs
     no-comments:
-      glob: "*.{py,ts,tsx,js,jsx,mjs,cjs,svelte,vue}"
+      glob: "*.{py,ts,tsx,js,jsx,mjs,cjs,svelte,vue,css}"
       run: python3 scripts/check-comments.py {staged_files}
     doc-budgets:
       glob: "{AGENTS.md,doc-budgets.json}"

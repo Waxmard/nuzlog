@@ -125,7 +125,6 @@
   padding: 0;
 }
 
-/* Prevent tap zoom on mobile */
 input, select, textarea, button {
   touch-action: manipulation;
 }
@@ -188,7 +187,6 @@ h3 {
   }
 }
 
-/* Dialog shells (shared by App options/reset dialogs and SessionDialog) */
 .dialog-enter-active,
 .dialog-leave-active {
   transition: opacity var(--transition-base);
@@ -383,7 +381,6 @@ h3 {
   margin-bottom: var(--space-1);
 }
 
-/* Swap-suggestion pill and its ✦ toggle (GymColumns header + DraftPanel header) */
 .suggestion-btn {
   background: transparent;
   border: none;
