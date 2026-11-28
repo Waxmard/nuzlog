@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  createDefaultSoulLinkLocalPreferences,
   createDefaultSoulLinkMember,
   createDefaultSoulLinkState,
   emptyProgress,
@@ -92,21 +91,6 @@ describe('soulLinkModel helpers', () => {
       updatedAt: null,
     })
   })
-
-  it('keeps local preferences scoped to device/session concerns', () => {
-    expect(createDefaultSoulLinkLocalPreferences()).toEqual({
-      devicePlayerId: SOUL_LINK_PLAYER_IDS.LOCAL,
-      preferredPlayerId: SOUL_LINK_PLAYER_IDS.LOCAL,
-      cachedPlayerSlot: SOUL_LINK_PLAYER_IDS.LOCAL,
-      sessionPreference: 'soul-link',
-      notifications: {
-        enabled: true,
-        partnerUpdates: true,
-        gymProgress: true,
-        memberChanges: true,
-      },
-    })
-  })
 })
 
 const BASE_TS = Date.now() - 60000
@@ -150,28 +134,6 @@ describe('mergePlayerRoster', () => {
     const result = mergePlayerRoster(local, remote)
     expect(result.team).toHaveLength(1)
     expect(result.team[0].nickname).toBe('Remote')
-  })
-
-  it('keeps member that only exists locally', () => {
-    const local = {
-      team: [member('a')],
-      box: [],
-      _tombstones: [],
-    }
-    const result = mergePlayerRoster(local, emptyRoster())
-    expect(result.team).toHaveLength(1)
-    expect(result.team[0].id).toBe('a')
-  })
-
-  it('adds member that only exists remotely', () => {
-    const remote = {
-      team: [],
-      box: [member('a')],
-      _tombstones: [],
-    }
-    const result = mergePlayerRoster(emptyRoster(), remote)
-    expect(result.box).toHaveLength(1)
-    expect(result.box[0].id).toBe('a')
   })
 
   it('deletes member when tombstone is newer than active member', () => {

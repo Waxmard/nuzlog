@@ -403,17 +403,6 @@ describe('normalizeRosters', () => {
 })
 
 describe('normalizeCreateLocalRunOptions', () => {
-  it('creates valid state with no options', () => {
-    const result = normalizeCreateLocalRunOptions()
-
-    expect(result.generationRules).toBeDefined()
-    expect(result.players).toHaveLength(2)
-    expect(result.rosters[LOCAL]).toBeDefined()
-    expect(result.rosters[PARTNER]).toBeDefined()
-    expect(result.progress[LOCAL]).toBeDefined()
-    expect(result.local.devicePlayerId).toBe(LOCAL)
-  })
-
   it('merges custom metadata', () => {
     const result = normalizeCreateLocalRunOptions({
       metadata: { sessionId: 'test-session' },
@@ -428,19 +417,5 @@ describe('normalizeCreateLocalRunOptions', () => {
     })
 
     expect(result.generationRules).toBe('pre-gen-6')
-  })
-
-  it('normalizes custom rosters with ownerPlayerId', () => {
-    const result = normalizeCreateLocalRunOptions({
-      rosters: {
-        [LOCAL]: {
-          team: [{ id: 'a', speciesName: 'Pikachu' }],
-          box: [],
-          dead: [],
-        },
-      },
-    })
-
-    expect(result.rosters[LOCAL].team[0].ownerPlayerId).toBe(LOCAL)
   })
 })

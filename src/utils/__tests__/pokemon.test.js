@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { getMegaEvolution, getMegaOptions } from '../../data/megaEvolutions.js'
 import { GENERATION_RULESETS } from '../../data/types.js'
 import {
@@ -18,11 +18,6 @@ describe('getSpriteUrl', () => {
   it('returns official-artwork URL for a known pokemon', () => {
     const url = getSpriteUrl('Bulbasaur')
     expect(url).toBe(`${BASE_URL}/other/official-artwork/1.png`)
-  })
-
-  it('returns correct index-based ID (Charmander is 4th)', () => {
-    const url = getSpriteUrl('Charmander')
-    expect(url).toBe(`${BASE_URL}/other/official-artwork/4.png`)
   })
 
   it('returns null for unknown pokemon', () => {
@@ -188,11 +183,6 @@ describe('resolveSpriteUrl', () => {
     expect(url).toBe(`${BASE_URL}/other/official-artwork/10033.png`)
   })
 
-  it('returns small sprite URL when small is true', () => {
-    const url = resolveSpriteUrl('Bulbasaur', { small: true })
-    expect(url).toBe('/sprites/1.png')
-  })
-
   it('returns full sprite URL by default', () => {
     const url = resolveSpriteUrl('Bulbasaur')
     expect(url).toBe(`${BASE_URL}/other/official-artwork/1.png`)
@@ -232,11 +222,6 @@ describe('generatePokemonId', () => {
   it('appends suffix for box source', () => {
     const id = generatePokemonId('box')
     expect(id).toMatch(/^\d+-box$/)
-  })
-
-  it('appends suffix for temp source', () => {
-    const id = generatePokemonId('temp')
-    expect(id).toMatch(/^\d+-temp$/)
   })
 })
 

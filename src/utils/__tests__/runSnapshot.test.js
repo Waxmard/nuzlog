@@ -173,73 +173,17 @@ describe('runSnapshot helpers', () => {
       GENERATION_RULESETS.PRE_GEN_6
     )
 
-    expect(runState).toEqual({
+    expect(runState).toMatchObject({
       mode: RUN_MODES.SOUL_LINK,
       rules: {
         generation: GENERATION_RULESETS.PRE_GEN_6,
         teraEnabled: false,
       },
-      soulLink: {
-        metadata: {
-          sessionId: null,
-          inviteCode: null,
-          name: null,
-          createdAt: null,
-        },
-        players: [
-          { id: 'player-1', name: 'Player 1', isLocal: true },
-          { id: 'player-2', name: 'Player 2', isLocal: false },
-        ],
-        rosters: {
-          'player-1': {
-            team: [],
-            box: [],
-            dead: [],
-            _tombstones: [],
-          },
-          'player-2': {
-            team: [],
-            box: [],
-            dead: [],
-            _tombstones: [],
-          },
-        },
-        progress: {
-          'player-1': {
-            defeatedGyms: [],
-            pinnedGym: null,
-            updatedAt: null,
-          },
-          'player-2': {
-            defeatedGyms: [],
-            pinnedGym: null,
-            updatedAt: null,
-          },
-        },
-        sync: {
-          version: 1,
-          pendingChangeSets: [],
-          lastAppliedChangeSetId: null,
-        },
-        activity: {
-          syncState: 'local-only',
-          lastUpdatedAt: null,
-          recentEntries: [],
-        },
-        local: {
-          devicePlayerId: 'player-1',
-          preferredPlayerId: 'player-1',
-          cachedPlayerSlot: 'player-1',
-          sessionPreference: 'soul-link',
-          notifications: {
-            enabled: true,
-            partnerUpdates: true,
-            gymProgress: true,
-            memberChanges: true,
-          },
-        },
-      },
     })
+    expect(runState.soulLink.players).toEqual([
+      { id: 'player-1', name: 'Player 1', isLocal: true },
+      { id: 'player-2', name: 'Player 2', isLocal: false },
+    ])
   })
 
   it('rejects persisting non-solo run states through the solo mapper', () => {

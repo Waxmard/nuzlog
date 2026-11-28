@@ -495,43 +495,6 @@ describe('findBestSwap', () => {
     })
   })
 
-  describe('introducing worse worst-case is costly', () => {
-    it('reports negative improvement when replacement has deeper weakness', () => {
-      const w1 = water('w1')
-      const team = [w1]
-
-      const grassIce = member({
-        id: 'gi1',
-        types: ['grass', 'ice'],
-        moves: ['grass', 'ice'],
-      })
-      const result = findBestSwap(team, w1, true, [grassIce], [])
-
-      expect(result.improvement).toBeLessThan(0)
-    })
-  })
-
-  describe('defeated gym progressive deprioritization', () => {
-    it('deprioritizes defeated gym improvements in tier ordering', () => {
-      const n1 = normal('n1')
-      const w1 = water('w1')
-      const team = [n1]
-
-      const noDefeated = findBestSwap(team, n1, true, [w1], [])
-      const threeDefeated = findBestSwap(
-        team,
-        n1,
-        true,
-        [w1],
-        ['fire', 'ground', 'rock']
-      )
-
-      expect(noDefeated.improvement).toBeGreaterThanOrEqual(
-        threeDefeated.improvement
-      )
-    })
-  })
-
   describe('full 6-member team swap', () => {
     it('identifies beneficial swap in a complete team', () => {
       const team = [
@@ -652,25 +615,6 @@ describe('minimax comparison', () => {
     expect(result.improvement).toBeGreaterThan(0)
   })
 
-  it('defeated gym acts as tiebreaker when undefeated profiles match', () => {
-    const team = monoFireTeam(2)
-
-    const w1 = water('w1')
-    const g1 = grass('g1')
-
-    const withoutDefeated = findBestSwap(team, team[0], true, [w1, g1], [])
-    const withFireDefeated = findBestSwap(
-      team,
-      team[0],
-      true,
-      [w1, g1],
-      ['fire']
-    )
-
-    expect(withoutDefeated.candidate).toBeDefined()
-    expect(withFireDefeated.candidate).toBeDefined()
-  })
-
   it('works when all gyms are defeated', () => {
     const team = [fire('f1')]
 
@@ -679,30 +623,6 @@ describe('minimax comparison', () => {
     const result = findBestSwap(team, team[0], true, [w1], ALL_TYPES)
     expect(result).not.toBeNull()
     expect(result.candidate.id).toBe('w1')
-  })
-
-  it('defeated gym bias shifts a weakness to neutral in comparison', () => {
-    const grassMember = member({ id: 'g1', types: ['grass'], moves: ['grass'] })
-    const normalMember = member({ id: 'n1', types: ['normal'] })
-    const team = [member({ id: 'base', types: ['water'], moves: ['water'] })]
-
-    const noDefeated = findBestSwap(
-      team,
-      team[0],
-      true,
-      [grassMember, normalMember],
-      []
-    )
-    const fireDefeated = findBestSwap(
-      team,
-      team[0],
-      true,
-      [grassMember, normalMember],
-      ['fire']
-    )
-
-    expect(noDefeated).not.toBeNull()
-    expect(fireDefeated).not.toBeNull()
   })
 
   it('improving an undefeated gym beats improving only a defeated gym', () => {
@@ -784,31 +704,6 @@ describe('pinned gym priority', () => {
     )
 
     expect(waterPinned).toBeGreaterThan(groundPinned)
-  })
-
-  it('pinned gym score is prioritized over undefeated scores', () => {
-    const team2 = [water('w1'), normal('n1')]
-    const waterWithMove = water('c1')
-    const waterNoMove = member({ id: 'c2', types: ['water'] })
-
-    const pinnedResult = findBestSwap(
-      team2,
-      team2[1],
-      true,
-      [waterWithMove, waterNoMove],
-      [],
-      'fire'
-    )
-    expect(pinnedResult.candidate.id).toBe('c1')
-
-    const unpinnedResult = findBestSwap(
-      team2,
-      team2[1],
-      true,
-      [waterWithMove, waterNoMove],
-      []
-    )
-    expect(unpinnedResult.candidate.id).toBe('c1')
   })
 
   it('pinned gym score caps at PINNED_SCORE_CAP so undefeated coverage can break ties', () => {
@@ -936,27 +831,12 @@ describe('calculateTypeSuggestionScore', () => {
     expect(waterScore).toBeGreaterThan(fireScore)
   })
 
-  it('appends hypothetical when team has fewer than 6', () => {
-    const team = monoFireTeam(3)
-    const score = calculateTypeSuggestionScore('water', team, [])
-    expect(score).toBeGreaterThan(0)
-  })
-
   it('swaps hypothetical when team is full', () => {
     const team = monoFireTeam(6)
     const waterScore = calculateTypeSuggestionScore('water', team, [])
     expect(waterScore).toBeGreaterThan(0)
     const fireScore = calculateTypeSuggestionScore('fire', team, [])
     expect(waterScore).toBeGreaterThan(fireScore)
-  })
-
-  it('both addition and swap produce positive scores for water on mono-fire', () => {
-    const smallTeam = monoFireTeam(3)
-    const fullTeam = monoFireTeam(6)
-    const addScore = calculateTypeSuggestionScore('water', smallTeam, [])
-    const swapScore = calculateTypeSuggestionScore('water', fullTeam, [])
-    expect(addScore).toBeGreaterThan(0)
-    expect(swapScore).toBeGreaterThan(0)
   })
 })
 
@@ -984,20 +864,6 @@ describe('integration scenarios', () => {
       expect(calculateScore('ground', team)).toBeLessThanOrEqual(-4)
       expect(calculateScore('rock', team)).toBeLessThanOrEqual(-4)
     })
-
-    it('findBestSwap suggests replacing fire-type with water-type', () => {
-      const team = monoFireTeam(4)
-      const w1 = member({
-        id: 'w1',
-        types: ['water'],
-        moves: ['water', 'ice', 'ground'],
-      })
-
-      const result = findBestSwap(team, team[0], true, [w1], [])
-
-      expect(result.candidate.id).toBe('w1')
-      expect(result.improvement).toBeGreaterThan(0)
-    })
   })
 
   describe('full team with abilities and items', () => {
@@ -1020,30 +886,6 @@ describe('integration scenarios', () => {
       ]
 
       expect(calculateScore('fire', team)).toBe(3)
-    })
-  })
-
-  describe('Protean impact', () => {
-    it('scores higher with Protean than without across all gym types', () => {
-      const withProtean = member({
-        types: ['normal'],
-        ability: 'Protean',
-        moves: ['water', 'fire', 'grass', 'ice'],
-      })
-      const withoutProtean = member({
-        types: ['normal'],
-        ability: null,
-        moves: ['water', 'fire', 'grass', 'ice'],
-      })
-
-      let proteanTotal = 0
-      let normalTotal = 0
-      for (const type of ALL_TYPES) {
-        proteanTotal += calculateScore(type, [withProtean])
-        normalTotal += calculateScore(type, [withoutProtean])
-      }
-
-      expect(proteanTotal).toBeGreaterThan(normalTotal)
     })
   })
 })

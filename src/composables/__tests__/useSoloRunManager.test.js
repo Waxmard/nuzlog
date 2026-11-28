@@ -164,7 +164,7 @@ describe('useSoloRunManager', () => {
     )
   })
 
-  it('syncs the active run snapshot while preserving existing metadata', async () => {
+  it('syncs the active run snapshot, including reactive input, while preserving existing metadata', async () => {
     const existingIndex = {
       activeRunId: 'solo-run-9',
       runs: [
@@ -192,14 +192,16 @@ describe('useSoloRunManager', () => {
     const manager = useSoloRunManager()
 
     await manager.loadRunIndex()
-    await manager.persistActiveRunSnapshot({
-      team: [{ id: 'team-1', name: 'Mudkip' }],
-      box: [],
-      dead: [],
-      defeatedGyms: [],
-      pinnedGym: null,
-      generationRules: 'current',
-    })
+    await manager.persistActiveRunSnapshot(
+      reactive({
+        team: reactive([{ id: 'team-1', name: 'Mudkip' }]),
+        box: reactive([]),
+        dead: reactive([]),
+        defeatedGyms: reactive([]),
+        pinnedGym: null,
+        generationRules: 'current',
+      })
+    )
 
     expect(repository.persistSoloRun).toHaveBeenCalledWith(
       'solo-run-9',
@@ -502,67 +504,6 @@ describe('useSoloRunManager', () => {
       expect(repository.persistSoloRunIndex).not.toHaveBeenCalled()
       expect(repository.persistSoloRun).not.toHaveBeenCalled()
     })
-  })
-
-  it('normalizes reactive solo snapshots before persisting them', async () => {
-    const existingIndex = {
-      activeRunId: 'solo-run-9',
-      runs: [
-        {
-          id: 'solo-run-9',
-          name: 'Emerald Solo',
-          createdAt: '2026-03-31T18:00:00.000Z',
-          updatedAt: '2026-04-01T12:00:00.000Z',
-          generationRules: 'current',
-          teamCount: 0,
-        },
-      ],
-    }
-    repository.loadSoloRunIndex.mockResolvedValue(existingIndex)
-    repository.loadSoloRun.mockResolvedValue({
-      team: [],
-      box: [],
-      dead: [],
-      defeatedGyms: [],
-      pinnedGym: null,
-      generationRules: 'current',
-    })
-
-    const { useSoloRunManager } = await import('../useSoloRunManager.js')
-    const manager = useSoloRunManager()
-
-    await manager.loadRunIndex()
-    await manager.persistActiveRunSnapshot(
-      reactive({
-        team: reactive([{ id: 'team-1', name: 'Mudkip' }]),
-        box: reactive([]),
-        dead: reactive([]),
-        defeatedGyms: reactive([]),
-        pinnedGym: null,
-        generationRules: 'current',
-      })
-    )
-
-    expect(repository.persistSoloRun).toHaveBeenCalledWith(
-      'solo-run-9',
-      expect.objectContaining({
-        name: 'Emerald Solo',
-        createdAt: '2026-03-31T18:00:00.000Z',
-        generationRules: DEFAULT_GENERATION_RULESET,
-        pinnedGym: null,
-        defeatedGyms: [],
-        team: [
-          expect.objectContaining({
-            id: 'team-1',
-            name: 'Mudkip',
-            types: ['water'],
-            moves: [],
-          }),
-        ],
-        box: [],
-        dead: [],
-      })
-    )
   })
 
   it('uses an explicit runId parameter over the current activeRunId', async () => {

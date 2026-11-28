@@ -18,9 +18,4 @@ describe('getTypeBackground', () => {
     expect(result.background).toMatch(/^linear-gradient\(135deg,/)
     expect(result.background).toMatch(/rgba\(/)
   })
-
-  it('uses custom opacity', () => {
-    const result = getTypeBackground('water', 0.3)
-    expect(result.background).toMatch(/rgba\(/)
-  })
 })

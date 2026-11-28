@@ -34,14 +34,6 @@ describe('useDraftAction', () => {
       expect(draft.draftAction.value.specialMove).toBeNull()
     })
 
-    it('toggles off when called again in add mode', () => {
-      draft.startAdd()
-      expect(draft.draftAction.value).not.toBeNull()
-
-      draft.startAdd()
-      expect(draft.draftAction.value).toBeNull()
-    })
-
     it('does not toggle off when switching from a different mode', () => {
       draft.startAddToBox()
       draft.startAdd()
@@ -76,14 +68,6 @@ describe('useDraftAction', () => {
       expect(draft.draftAction.value.moves).not.toBe(member.moves)
     })
 
-    it('toggles off when editing same ID', () => {
-      draft.startEdit('id-1', member)
-      expect(draft.draftAction.value).not.toBeNull()
-
-      draft.startEdit('id-1', member)
-      expect(draft.draftAction.value).toBeNull()
-    })
-
     it('switches to new member when editing different ID', () => {
       draft.startEdit('id-1', member)
       const member2 = { ...member, ability: 'Solar Power' }
@@ -109,24 +93,12 @@ describe('useDraftAction', () => {
       expect(draft.draftAction.value.isBoxPokemon).toBe(true)
       expect(draft.draftAction.value.boxPokemonId).toBe('box-1')
     })
-
-    it('toggles off when editing same box pokemon', () => {
-      draft.startEditBox(boxMember)
-      draft.startEditBox(boxMember)
-      expect(draft.draftAction.value).toBeNull()
-    })
   })
 
   describe('startAddToBox', () => {
     it('creates an addToBox draft action', () => {
       draft.startAddToBox()
       expect(draft.draftAction.value.type).toBe('addToBox')
-    })
-
-    it('toggles off when called again', () => {
-      draft.startAddToBox()
-      draft.startAddToBox()
-      expect(draft.draftAction.value).toBeNull()
     })
   })
 
@@ -145,12 +117,6 @@ describe('useDraftAction', () => {
       expect(draft.draftAction.value.isDeadPokemon).toBe(true)
       expect(draft.draftAction.value.deadPokemonId).toBe('dead-1')
     })
-
-    it('toggles off when editing same dead pokemon', () => {
-      draft.startEditDead(deadMember)
-      draft.startEditDead(deadMember)
-      expect(draft.draftAction.value).toBeNull()
-    })
   })
 
   describe('startAddToDead', () => {
@@ -158,10 +124,28 @@ describe('useDraftAction', () => {
       draft.startAddToDead()
       expect(draft.draftAction.value.type).toBe('addToDead')
     })
+  })
 
-    it('toggles off when called again', () => {
-      draft.startAddToDead()
-      draft.startAddToDead()
+  describe('toggle off', () => {
+    const member = {
+      id: 'member-1',
+      pokemonData: { name: 'Squirtle', types: ['water'] },
+      ability: null,
+      moves: [],
+    }
+
+    it.each([
+      ['startAdd', () => draft.startAdd()],
+      ['startAddToBox', () => draft.startAddToBox()],
+      ['startAddToDead', () => draft.startAddToDead()],
+      ['startEditBox', () => draft.startEditBox(member)],
+      ['startEditDead', () => draft.startEditDead(member)],
+      ['startEdit', () => draft.startEdit('id-1', member)],
+    ])('%s clears the draft when called twice', (_name, start) => {
+      start()
+      expect(draft.draftAction.value).not.toBeNull()
+
+      start()
       expect(draft.draftAction.value).toBeNull()
     })
   })
@@ -259,39 +243,17 @@ describe('useDraftAction', () => {
       })
     })
 
-    it('updateAbility sets the ability field', () => {
-      draft.updateAbility('Intimidate')
-      expect(draft.draftAction.value.ability).toBe('Intimidate')
-    })
-
-    it('updateBerry sets the berry field', () => {
-      draft.updateBerry('Occa Berry')
-      expect(draft.draftAction.value.berry).toBe('Occa Berry')
-    })
-
-    it('updateMoves sets the moves field', () => {
-      draft.updateMoves(['fire', 'water'])
-      expect(draft.draftAction.value.moves).toEqual(['fire', 'water'])
-    })
-
-    it('updateSpecialMove sets the specialMove field', () => {
-      draft.updateSpecialMove('Freeze-Dry')
-      expect(draft.draftAction.value.specialMove).toBe('Freeze-Dry')
-    })
-
-    it('updateCatchLocation sets the catchLocation field', () => {
-      draft.updateCatchLocation('Route 1')
-      expect(draft.draftAction.value.catchLocation).toBe('Route 1')
-    })
-
-    it('updateNickname sets the nickname field', () => {
-      draft.updateNickname('Sparky')
-      expect(draft.draftAction.value.nickname).toBe('Sparky')
-    })
-
-    it('updateSpriteVariant sets the spriteVariant field', () => {
-      draft.updateSpriteVariant('shiny')
-      expect(draft.draftAction.value.spriteVariant).toBe('shiny')
+    it.each([
+      ['updateAbility', 'ability', 'Intimidate'],
+      ['updateBerry', 'berry', 'Occa Berry'],
+      ['updateMoves', 'moves', ['fire', 'water']],
+      ['updateSpecialMove', 'specialMove', 'Freeze-Dry'],
+      ['updateCatchLocation', 'catchLocation', 'Route 1'],
+      ['updateNickname', 'nickname', 'Sparky'],
+      ['updateSpriteVariant', 'spriteVariant', 'shiny'],
+    ])('%s sets the %s field', (method, field, value) => {
+      draft[method](value)
+      expect(draft.draftAction.value[field]).toEqual(value)
     })
 
     it('does nothing when draft is inactive', () => {
