@@ -5,7 +5,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.warn(
-    'Supabase environment variables are not set. Remote features will be unavailable.',
+    'Supabase environment variables are not set. Remote features will be unavailable.'
   )
 }
 

@@ -97,10 +97,8 @@ describeIf('supabaseRepository (integration)', () => {
       state: { v: 1 },
     })
 
-    // Push to version 2
     await repo.pushSessionState(sessionId, { v: 2 }, 1)
 
-    // Try pushing with stale version 1
     const result = await repo.pushSessionState(sessionId, { v: 'conflict' }, 1)
     expect(result).toEqual({ success: false, version: null })
   })
@@ -120,7 +118,6 @@ describeIf('supabaseRepository (integration)', () => {
     const fetched = await repo.fetchSessionById(sessionId)
     expect(fetched).toBeNull()
 
-    // Row still exists in database with deleted_at set
     const { data } = await supabase
       .from('sessions')
       .select()

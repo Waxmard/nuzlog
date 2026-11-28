@@ -1,3 +1,5 @@
+import { sleep } from '../utils/timers.js'
+
 const DB_NAME = 'pokemon-team-calculator'
 const DB_VERSION = 3
 
@@ -16,7 +18,6 @@ function openDBOnce() {
         db.createObjectStore('settings', { keyPath: 'name' })
       }
 
-      // v3 migration: move team and box from object stores → settings JSON blobs
       if (event.oldVersion >= 1) {
         const settingsStore = tx.objectStore('settings')
 
@@ -44,7 +45,7 @@ async function openDB() {
   try {
     return await openDBOnce()
   } catch {
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await sleep(100)
     return openDBOnce()
   }
 }

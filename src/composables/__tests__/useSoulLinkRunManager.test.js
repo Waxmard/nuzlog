@@ -81,7 +81,7 @@ describe('useSoulLinkRunManager', () => {
           name: 'Emerald Pair',
           sessionId: 'session-1',
         }),
-      }),
+      })
     )
     expect(repository.persistSoulLinkRunIndex).toHaveBeenCalledWith({
       activeRunId: 'soul-run-1',

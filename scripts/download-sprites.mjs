@@ -10,12 +10,10 @@ const { getBerrySprite, getMegaSpriteUrl } = await import(
   '../src/utils/pokemon.js'
 )
 
-// Dynamically import data modules (they use bare export, no DOM deps)
 const { POKEMON_DATA } = await import('../src/data/pokemon.js')
 const { MEGA_EVOLUTIONS } = await import('../src/data/megaEvolutions.js')
 const { BERRY_NAMES, ITEM_NAMES } = await import('../src/data/berries.js')
 
-// Collect all unique sprite IDs
 const spriteIds = new Set()
 const megaSpriteIds = new Set()
 

@@ -1,6 +1,5 @@
 import { DEFAULT_GENERATION_RULESET, GENERATION_RULESETS } from './types.js'
 
-// Mega evolution data with types and PokeAPI sprite IDs
 export const MEGA_EVOLUTIONS = {
   Venusaur: [
     {
@@ -168,7 +167,7 @@ export function getMegaEvolution(pokemonName, form) {
 
 export function getMegaOptions(
   pokemonName,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (ruleset === GENERATION_RULESETS.PRE_GEN_6) return []
   return MEGA_EVOLUTIONS[pokemonName] || []

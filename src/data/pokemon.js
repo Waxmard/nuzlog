@@ -1,6 +1,5 @@
 import { DEFAULT_GENERATION_RULESET, GENERATION_RULESETS } from './types.js'
 
-// Pokemon data (Gen 1-7)
 export const POKEMON_DATA = [
   { name: 'Bulbasaur', types: ['grass', 'poison'], evolvesTo: 'Ivysaur' },
   { name: 'Ivysaur', types: ['grass', 'poison'], evolvesTo: 'Venusaur' },
@@ -178,7 +177,6 @@ export const POKEMON_DATA = [
   { name: 'Dragonite', types: ['dragon', 'flying'] },
   { name: 'Mewtwo', types: ['psychic'] },
   { name: 'Mew', types: ['psychic'] },
-  // Gen 2
   { name: 'Chikorita', types: ['grass'], evolvesTo: 'Bayleef' },
   { name: 'Bayleef', types: ['grass'], evolvesTo: 'Meganium' },
   { name: 'Meganium', types: ['grass'] },
@@ -291,7 +289,6 @@ export const POKEMON_DATA = [
   { name: 'Lugia', types: ['psychic', 'flying'] },
   { name: 'Ho-Oh', types: ['fire', 'flying'] },
   { name: 'Celebi', types: ['psychic', 'grass'] },
-  // Gen 3
   { name: 'Treecko', types: ['grass'], evolvesTo: 'Grovyle' },
   { name: 'Grovyle', types: ['grass'], evolvesTo: 'Sceptile' },
   { name: 'Sceptile', types: ['grass'] },
@@ -435,7 +432,6 @@ export const POKEMON_DATA = [
   { name: 'Rayquaza', types: ['dragon', 'flying'] },
   { name: 'Jirachi', types: ['steel', 'psychic'] },
   { name: 'Deoxys', types: ['psychic'] },
-  // Gen 4
   { name: 'Turtwig', types: ['grass'], evolvesTo: 'Grotle' },
   { name: 'Grotle', types: ['grass'], evolvesTo: 'Torterra' },
   { name: 'Torterra', types: ['grass', 'ground'] },
@@ -543,7 +539,6 @@ export const POKEMON_DATA = [
   { name: 'Darkrai', types: ['dark'] },
   { name: 'Shaymin', types: ['grass'] },
   { name: 'Arceus', types: ['normal'] },
-  // Gen 5
   { name: 'Victini', types: ['psychic', 'fire'] },
   { name: 'Snivy', types: ['grass'], evolvesTo: 'Servine' },
   { name: 'Servine', types: ['grass'], evolvesTo: 'Serperior' },
@@ -700,7 +695,6 @@ export const POKEMON_DATA = [
   { name: 'Keldeo', types: ['water', 'fighting'] },
   { name: 'Meloetta', types: ['normal', 'psychic'] },
   { name: 'Genesect', types: ['bug', 'steel'] },
-  // Gen 6
   { name: 'Chespin', types: ['grass'], evolvesTo: 'Quilladin' },
   { name: 'Quilladin', types: ['grass'], evolvesTo: 'Chesnaught' },
   { name: 'Chesnaught', types: ['grass', 'fighting'] },
@@ -773,7 +767,6 @@ export const POKEMON_DATA = [
   { name: 'Diancie', types: ['rock', 'fairy'] },
   { name: 'Hoopa', types: ['psychic', 'ghost'] },
   { name: 'Volcanion', types: ['fire', 'water'] },
-  // Gen 7
   { name: 'Rowlet', types: ['grass', 'flying'], evolvesTo: 'Dartrix' },
   { name: 'Dartrix', types: ['grass', 'flying'], evolvesTo: 'Decidueye' },
   { name: 'Decidueye', types: ['grass', 'ghost'] },
@@ -860,13 +853,11 @@ export const POKEMON_DATA = [
   { name: 'Stakataka', types: ['rock', 'steel'] },
   { name: 'Blacephalon', types: ['fire', 'ghost'] },
   { name: 'Zeraora', types: ['electric'] },
-  // Rotom Forms
   { name: 'Rotom-Heat', types: ['electric', 'fire'], spriteId: 10008 },
   { name: 'Rotom-Wash', types: ['electric', 'water'], spriteId: 10009 },
   { name: 'Rotom-Frost', types: ['electric', 'ice'], spriteId: 10010 },
   { name: 'Rotom-Fan', types: ['electric', 'flying'], spriteId: 10011 },
   { name: 'Rotom-Mow', types: ['electric', 'grass'], spriteId: 10012 },
-  // Alolan Forms
   {
     name: 'Alolan Rattata',
     types: ['dark', 'normal'],
@@ -925,7 +916,6 @@ export const POKEMON_DATA = [
   { name: 'Alolan Muk', types: ['poison', 'dark'], spriteId: 10113 },
   { name: 'Alolan Exeggutor', types: ['grass', 'dragon'], spriteId: 10114 },
   { name: 'Alolan Marowak', types: ['fire', 'ghost'], spriteId: 10115 },
-  // Galarian Forms
   {
     name: 'Galarian Meowth',
     types: ['steel'],
@@ -995,7 +985,6 @@ export const POKEMON_DATA = [
   { name: 'Galarian Articuno', types: ['psychic', 'flying'], spriteId: 10169 },
   { name: 'Galarian Zapdos', types: ['fighting', 'flying'], spriteId: 10170 },
   { name: 'Galarian Moltres', types: ['dark', 'flying'], spriteId: 10171 },
-  // Paldean Forms
   {
     name: 'Paldean Wooper',
     types: ['poison', 'ground'],
@@ -1013,77 +1002,54 @@ export const POKEMON_DATA = [
     types: ['fighting', 'water'],
     spriteId: 10252,
   },
-  // Oricorio Styles
   { name: 'Oricorio Pom-Pom', types: ['electric', 'flying'], spriteId: 10123 },
   { name: "Oricorio Pa'u", types: ['psychic', 'flying'], spriteId: 10124 },
   { name: 'Oricorio Sensu', types: ['ghost', 'flying'], spriteId: 10125 },
-  // Wormadam Forms
   { name: 'Wormadam-Sandy', types: ['bug', 'ground'], spriteId: 10004 },
   { name: 'Wormadam-Trash', types: ['bug', 'steel'], spriteId: 10005 },
-  // Shaymin Forms
   { name: 'Shaymin-Sky', types: ['grass', 'flying'], spriteId: 10006 },
-  // Castform Forms
   { name: 'Castform-Sunny', types: ['fire'], spriteId: 10013 },
   { name: 'Castform-Rainy', types: ['water'], spriteId: 10014 },
   { name: 'Castform-Snowy', types: ['ice'], spriteId: 10015 },
-  // Necrozma Forms
   { name: 'Necrozma-Dusk Mane', types: ['psychic', 'steel'], spriteId: 10155 },
   { name: 'Necrozma-Dawn Wings', types: ['psychic', 'ghost'], spriteId: 10156 },
   { name: 'Necrozma-Ultra', types: ['psychic', 'dragon'], spriteId: 10157 },
-  // Deoxys Forms
   { name: 'Deoxys-Attack', types: ['psychic'], spriteId: 10001 },
   { name: 'Deoxys-Defense', types: ['psychic'], spriteId: 10002 },
   { name: 'Deoxys-Speed', types: ['psychic'], spriteId: 10003 },
-  // Dialga Forms
   { name: 'Dialga-Origin', types: ['steel', 'dragon'], spriteId: 10245 },
-  // Palkia Forms
   { name: 'Palkia-Origin', types: ['water', 'dragon'], spriteId: 10246 },
-  // Giratina Forms
   { name: 'Giratina-Origin', types: ['ghost', 'dragon'], spriteId: 10007 },
-  // Meloetta Forms
   {
     name: 'Meloetta-Pirouette',
     types: ['normal', 'fighting'],
     spriteId: 10018,
   },
-  // Tornadus Forms
   { name: 'Tornadus-Therian', types: ['flying'], spriteId: 10019 },
-  // Thundurus Forms
   { name: 'Thundurus-Therian', types: ['electric', 'flying'], spriteId: 10020 },
-  // Landorus Forms
   { name: 'Landorus-Therian', types: ['ground', 'flying'], spriteId: 10021 },
-  // Kyurem Forms
   { name: 'Kyurem-Black', types: ['dragon', 'ice'], spriteId: 10022 },
   { name: 'Kyurem-White', types: ['dragon', 'ice'], spriteId: 10023 },
-  // Zygarde Forms
   { name: 'Zygarde-10%', types: ['dragon', 'ground'], spriteId: 10118 },
   { name: 'Zygarde-Complete', types: ['dragon', 'ground'], spriteId: 10120 },
-  // Hoopa Forms
   { name: 'Hoopa-Unbound', types: ['psychic', 'dark'], spriteId: 10086 },
-  // Zacian Forms
   { name: 'Zacian-Crowned', types: ['fairy', 'steel'], spriteId: 10188 },
-  // Zamazenta Forms
   { name: 'Zamazenta-Crowned', types: ['fighting', 'steel'], spriteId: 10189 },
-  // Urshifu Forms
   {
     name: 'Urshifu-Rapid Strike',
     types: ['fighting', 'water'],
     spriteId: 10191,
   },
-  // Calyrex Forms
   { name: 'Calyrex-Ice Rider', types: ['psychic', 'ice'], spriteId: 10193 },
   {
     name: 'Calyrex-Shadow Rider',
     types: ['psychic', 'ghost'],
     spriteId: 10194,
   },
-  // Enamorus Forms
   { name: 'Enamorus-Therian', types: ['fairy', 'flying'], spriteId: 10249 },
-  // Ogerpon Forms
   { name: 'Ogerpon-Wellspring', types: ['grass', 'water'], spriteId: 10273 },
   { name: 'Ogerpon-Hearthflame', types: ['grass', 'fire'], spriteId: 10274 },
   { name: 'Ogerpon-Cornerstone', types: ['grass', 'rock'], spriteId: 10275 },
-  // Gen 8
   { name: 'Grookey', types: ['grass'], evolvesTo: 'Thwackey', spriteId: 810 },
   { name: 'Thwackey', types: ['grass'], evolvesTo: 'Rillaboom', spriteId: 811 },
   { name: 'Rillaboom', types: ['grass'], spriteId: 812 },
@@ -1270,7 +1236,6 @@ export const POKEMON_DATA = [
   { name: 'Sneasler', types: ['fighting', 'poison'], spriteId: 903 },
   { name: 'Overqwil', types: ['dark', 'poison'], spriteId: 904 },
   { name: 'Enamorus', types: ['fairy', 'flying'], spriteId: 905 },
-  // Gen 9
   {
     name: 'Sprigatito',
     types: ['grass'],
@@ -1511,7 +1476,6 @@ export const POKEMON_DATA = [
   { name: 'Iron Crown', types: ['steel', 'psychic'], spriteId: 1023 },
   { name: 'Terapagos', types: ['normal'], spriteId: 1024 },
   { name: 'Pecharunt', types: ['poison', 'ghost'], spriteId: 1025 },
-  // Hisuian Forms
   {
     name: 'Hisuian Growlithe',
     types: ['fire', 'rock'],
@@ -1590,7 +1554,7 @@ const PRE_GEN_6_TYPE_OVERRIDES = {
 }
 
 const POKEMON_BY_NAME = new Map(
-  POKEMON_DATA.map((pokemon) => [pokemon.name, pokemon]),
+  POKEMON_DATA.map((pokemon) => [pokemon.name, pokemon])
 )
 
 export function getPokemonByName(name) {
@@ -1599,7 +1563,7 @@ export function getPokemonByName(name) {
 
 export function getPokemonTypesForRules(
   pokemonName,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   const pokemon = getPokemonByName(pokemonName)
   if (!pokemon) return []
@@ -1618,7 +1582,7 @@ export function getPokemonTypesForRules(
 
 export function getPokemonDataForRules(
   pokemonName,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   const pokemon = getPokemonByName(pokemonName)
   if (!pokemon) return null

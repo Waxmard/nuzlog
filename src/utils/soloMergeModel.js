@@ -26,7 +26,7 @@ function ensureProgressShape(snapshot) {
 function stampMemberTimestamps(members) {
   const now = Date.now()
   return members.map((m) =>
-    m.updatedAt == null ? { ...m, updatedAt: now } : m,
+    m.updatedAt == null ? { ...m, updatedAt: now } : m
   )
 }
 
@@ -44,7 +44,7 @@ export function migrateLegacySoloSnapshot(snapshot) {
 export function mergeSoloRoster(localRoster, remoteRoster) {
   return mergeRosterMembers(
     { ...emptyRoster(), ...localRoster },
-    { ...emptyRoster(), ...remoteRoster },
+    { ...emptyRoster(), ...remoteRoster }
   )
 }
 
@@ -61,12 +61,12 @@ export function mergeSoloRemoteState(localSnapshot, remoteSnapshot) {
 
   const mergedRoster = mergeSoloRoster(
     ensureRosterShape(local),
-    ensureRosterShape(remote),
+    ensureRosterShape(remote)
   )
 
   const mergedProgress = mergeSoloProgress(
     ensureProgressShape(local),
-    ensureProgressShape(remote),
+    ensureProgressShape(remote)
   )
 
   const localRulesTs = local.generationRulesUpdatedAt ?? 0
@@ -81,7 +81,7 @@ export function mergeSoloRemoteState(localSnapshot, remoteSnapshot) {
 
   const preferLocalTera = isNewerOrEqual(
     local.teraEnabledUpdatedAt,
-    remote.teraEnabledUpdatedAt,
+    remote.teraEnabledUpdatedAt
   )
   const teraEnabled = preferLocalTera ? local.teraEnabled : remote.teraEnabled
   const teraEnabledUpdatedAt = preferLocalTera

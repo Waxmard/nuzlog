@@ -38,10 +38,10 @@ describe('runSnapshot helpers', () => {
 
   it('normalizes unsupported generation rules to the default ruleset', () => {
     expect(normalizeGenerationRules(GENERATION_RULESETS.PRE_GEN_6)).toBe(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
     expect(normalizeGenerationRules('unsupported')).toBe(
-      DEFAULT_GENERATION_RULESET,
+      DEFAULT_GENERATION_RULESET
     )
   })
 
@@ -65,7 +65,7 @@ describe('runSnapshot helpers', () => {
         defeatedGyms: ['water', 'fairy'],
         pinnedGym: 'fairy',
         generationRules: GENERATION_RULESETS.PRE_GEN_6,
-      }),
+      })
     ).toEqual({
       name: null,
       team: [
@@ -135,7 +135,7 @@ describe('runSnapshot helpers', () => {
 
   it('keeps solo snapshots round-tripping through the normalized shape', () => {
     const soloRunState = createDefaultSoloRunState(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
 
     soloRunState.team.push({
@@ -163,14 +163,14 @@ describe('runSnapshot helpers', () => {
 
     expect(
       mapPersistedSoloSnapshotToRunState(
-        mapSoloRunStateToPersistedSnapshot(soloRunState),
-      ),
+        mapSoloRunStateToPersistedSnapshot(soloRunState)
+      )
     ).toEqual(soloRunState)
   })
 
   it('creates a valid default Soul Link run shape', () => {
     const runState = createDefaultSoulLinkRunState(
-      GENERATION_RULESETS.PRE_GEN_6,
+      GENERATION_RULESETS.PRE_GEN_6
     )
 
     expect(runState).toEqual({
@@ -244,13 +244,13 @@ describe('runSnapshot helpers', () => {
 
   it('rejects persisting non-solo run states through the solo mapper', () => {
     expect(() =>
-      mapSoloRunStateToPersistedSnapshot(createDefaultSoulLinkRunState()),
+      mapSoloRunStateToPersistedSnapshot(createDefaultSoulLinkRunState())
     ).toThrow(/only supports solo runs/i)
   })
 
   it('sanitizes every field in the canonical solo snapshot set', () => {
     const snapshot = mapSoloRunStateToPersistedSnapshot(
-      createDefaultSoloRunState(),
+      createDefaultSoloRunState()
     )
     const sanitized = sanitizePersistedSoloRunSnapshot(snapshot)
 

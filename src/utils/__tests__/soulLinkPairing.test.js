@@ -102,7 +102,7 @@ describe('findLinkedDeleteTarget', () => {
   it('returns null when no partnerId', () => {
     const ctx = createContext(
       { 'player-1': roster([member({ id: 'a', pairId: 'b' })]) },
-      null,
+      null
     )
     expect(findLinkedDeleteTarget('player-1', 'a', 'team', ctx)).toBe(null)
   })
@@ -126,7 +126,7 @@ describe('reconcileSoulLinkPairing', () => {
   it('no-ops when no partnerId', () => {
     const ctx = createContext(
       { 'player-1': roster([member({ id: 'a', catchLocation: 'Route 1' })]) },
-      null,
+      null
     )
     reconcileSoulLinkPairing('player-1', 'a', 'team', ctx)
     expect(ctx.updateRosterMember).not.toHaveBeenCalled()
@@ -141,18 +141,17 @@ describe('reconcileSoulLinkPairing', () => {
       'player-2': roster([partnerMember]),
     })
     reconcileSoulLinkPairing('player-1', 'a', 'team', ctx)
-    // Should clear partner's pairId and own pairId
     expect(ctx.updateRosterMember).toHaveBeenCalledWith(
       'player-2',
       'team',
       'b',
-      { pairId: null },
+      { pairId: null }
     )
     expect(ctx.updateRosterMember).toHaveBeenCalledWith(
       'player-1',
       'team',
       'a',
-      { pairId: null },
+      { pairId: null }
     )
   })
 
@@ -166,7 +165,6 @@ describe('reconcileSoulLinkPairing', () => {
       ]),
     })
     reconcileSoulLinkPairing('player-1', 'a', 'team', ctx)
-    // Should not update anything since pair is already correct
     expect(ctx.updateRosterMember).not.toHaveBeenCalled()
   })
 
@@ -184,7 +182,7 @@ describe('reconcileSoulLinkPairing', () => {
       'player-2',
       'team',
       'b',
-      { pairId: 'a' },
+      { pairId: 'a' }
     )
   })
 
@@ -196,7 +194,7 @@ describe('reconcileSoulLinkPairing', () => {
       'player-2': roster(
         [],
         [],
-        [member({ id: 'b', catchLocation: 'route 1', pairId: 'stale' })],
+        [member({ id: 'b', catchLocation: 'route 1', pairId: 'stale' })]
       ),
     })
     reconcileSoulLinkPairing('player-1', 'a', 'team', ctx)
@@ -204,7 +202,7 @@ describe('reconcileSoulLinkPairing', () => {
       'player-2',
       'dead',
       'b',
-      { pairId: 'a' },
+      { pairId: 'a' }
     )
   })
 
@@ -218,13 +216,13 @@ describe('reconcileSoulLinkPairing', () => {
       'player-1',
       'team',
       'a',
-      { pairId: 'b' },
+      { pairId: 'b' }
     )
     expect(ctx.updateRosterMember).toHaveBeenCalledWith(
       'player-2',
       'team',
       'b',
-      { pairId: 'a' },
+      { pairId: 'a' }
     )
   })
 
@@ -239,18 +237,17 @@ describe('reconcileSoulLinkPairing', () => {
       ]),
     })
     reconcileSoulLinkPairing('player-1', 'a', 'team', ctx)
-    // Should clear old partner b, then link with c
     expect(ctx.updateRosterMember).toHaveBeenCalledWith(
       'player-2',
       'team',
       'b',
-      { pairId: null },
+      { pairId: null }
     )
     expect(ctx.updateRosterMember).toHaveBeenCalledWith(
       'player-1',
       'team',
       'a',
-      { pairId: 'c' },
+      { pairId: 'c' }
     )
   })
 
@@ -265,12 +262,11 @@ describe('reconcileSoulLinkPairing', () => {
       ]),
     })
     reconcileSoulLinkPairing('player-1', 'a', 'team', ctx)
-    // Should clear old's pairId, then link a↔b
     expect(ctx.updateRosterMember).toHaveBeenCalledWith(
       'player-1',
       'team',
       'old',
-      { pairId: null },
+      { pairId: null }
     )
   })
 
@@ -284,7 +280,7 @@ describe('reconcileSoulLinkPairing', () => {
       'player-1',
       'team',
       'a',
-      { pairId: null },
+      { pairId: null }
     )
   })
 })

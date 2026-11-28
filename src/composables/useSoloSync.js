@@ -61,9 +61,7 @@ async function loadStoredSession() {
       inviteCode.value = session.inviteCode
       return session
     }
-  } catch {
-    // Session was deleted remotely
-  }
+  } catch {}
 
   return null
 }
@@ -72,7 +70,7 @@ export function useSoloSync() {
   async function initSyncSession(
     getSnapshotFn,
     applySnapshotFn,
-    { loadSessionId, saveSessionId },
+    { loadSessionId, saveSessionId }
   ) {
     _getSnapshotFn = getSnapshotFn
     _applySnapshotFn = applySnapshotFn
@@ -132,10 +130,7 @@ export function useSoloSync() {
     _version = session.version
     sessionId.value = session.id
     inviteCode.value = session.inviteCode
-    // NOTE: caller handles persisting session ID to the correct run entry
-    // after registering the new run (see handleSoloJoinSession in App.vue)
 
-    // Replace local state with remote — joining adopts the remote run's data
     if (session.state) {
       applySnapshot(session.state)
     }

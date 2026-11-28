@@ -39,7 +39,7 @@ export function assertPlayerIdInSet(
   playerId,
   playerIdSet,
   context,
-  label = 'player id',
+  label = 'player id'
 ) {
   if (!playerIdSet.has(playerId)) {
     throw new Error(`${context} requires a valid Soul Link ${label}.`)
@@ -80,7 +80,7 @@ export function normalizePlayerScopedRecords(
   records,
   playerIds,
   factory,
-  context,
+  context
 ) {
   const nextRecords = cloneValue(records ?? {})
 
@@ -98,7 +98,7 @@ export function normalizeLocalPreferences(
   local,
   playerIdSet,
   localPlayerId,
-  context,
+  context
 ) {
   const defaults = createDefaultSoulLinkLocalPreferences()
   const nextLocal = {
@@ -114,24 +114,24 @@ export function normalizeLocalPreferences(
     nextLocal.devicePlayerId,
     playerIdSet,
     context,
-    'device player id',
+    'device player id'
   )
   assertPlayerIdInSet(
     nextLocal.preferredPlayerId,
     playerIdSet,
     context,
-    'preferred player id',
+    'preferred player id'
   )
   assertPlayerIdInSet(
     nextLocal.cachedPlayerSlot,
     playerIdSet,
     context,
-    'cached player slot',
+    'cached player slot'
   )
 
   if (nextLocal.devicePlayerId !== localPlayerId) {
     throw new Error(
-      `${context} requires devicePlayerId to match the local Soul Link player.`,
+      `${context} requires devicePlayerId to match the local Soul Link player.`
     )
   }
 
@@ -156,7 +156,7 @@ export function sanitizeSoulLinkRosterMemberForRules(member, ruleset) {
       ...member,
       name: member.speciesName,
     },
-    ruleset,
+    ruleset
   )
 
   const nextMember = { ...sanitizedMember }
@@ -175,23 +175,23 @@ export function sanitizeSoulLinkRostersForRules(rosters, ruleset) {
       playerId,
       {
         team: roster.team.map((member) =>
-          sanitizeSoulLinkRosterMemberForRules(member, ruleset),
+          sanitizeSoulLinkRosterMemberForRules(member, ruleset)
         ),
         box: roster.box.map((member) =>
-          sanitizeSoulLinkRosterMemberForRules(member, ruleset),
+          sanitizeSoulLinkRosterMemberForRules(member, ruleset)
         ),
         dead: (roster.dead ?? []).map((member) =>
-          sanitizeSoulLinkRosterMemberForRules(member, ruleset),
+          sanitizeSoulLinkRosterMemberForRules(member, ruleset)
         ),
       },
-    ]),
+    ])
   )
 }
 
 export function sanitizeSoulLinkRostersForTera(
   rosters,
   teraEnabled,
-  clearedAt = null,
+  clearedAt = null
 ) {
   if (teraEnabled) return rosters
 
@@ -205,10 +205,10 @@ export function sanitizeSoulLinkRostersForTera(
         dead: sanitizeTeraTypeForCollection(
           roster.dead ?? [],
           false,
-          clearedAt,
+          clearedAt
         ),
       },
-    ]),
+    ])
   )
 }
 
@@ -220,11 +220,11 @@ export function sanitizeSoulLinkProgressForRules(progress, ruleset) {
         ...playerProgress,
         defeatedGyms: sanitizeDefeatedGymsForRules(
           playerProgress.defeatedGyms,
-          ruleset,
+          ruleset
         ),
         pinnedGym: sanitizePinnedGymForRules(playerProgress.pinnedGym, ruleset),
       },
-    ]),
+    ])
   )
 }
 
@@ -233,7 +233,7 @@ export function normalizeRosters(rosters, playerIds, context) {
     rosters,
     playerIds,
     emptyRoster,
-    context,
+    context
   )
 
   return Object.fromEntries(
@@ -249,7 +249,7 @@ export function normalizeRosters(rosters, playerIds, context) {
           _tombstones: playerRoster._tombstones ?? [],
         },
       ]
-    }),
+    })
   )
 }
 
@@ -257,13 +257,13 @@ export function normalizeCreateLocalRunOptions(options = {}) {
   const baseSoulLinkState = createDefaultSoulLinkState()
   const { players, playerIdSet, localPlayerId } = normalizePlayers(
     options.players ?? baseSoulLinkState.players,
-    'Creating a local Soul Link run',
+    'Creating a local Soul Link run'
   )
   const playerIds = getPlayerIdsFromPlayers(players)
 
   return {
     generationRules: normalizeGenerationRules(
-      options.generationRules ?? DEFAULT_GENERATION_RULESET,
+      options.generationRules ?? DEFAULT_GENERATION_RULESET
     ),
     teraEnabled: !!options.teraEnabled,
     metadata: {
@@ -274,13 +274,13 @@ export function normalizeCreateLocalRunOptions(options = {}) {
     rosters: normalizeRosters(
       options.rosters,
       playerIds,
-      'Creating a local Soul Link run',
+      'Creating a local Soul Link run'
     ),
     progress: normalizePlayerScopedRecords(
       options.progress,
       playerIds,
       emptyProgress,
-      'Creating a local Soul Link run',
+      'Creating a local Soul Link run'
     ),
     sync: {
       ...baseSoulLinkState.sync,
@@ -294,7 +294,7 @@ export function normalizeCreateLocalRunOptions(options = {}) {
       options.local,
       playerIdSet,
       localPlayerId,
-      'Creating a local Soul Link run',
+      'Creating a local Soul Link run'
     ),
   }
 }

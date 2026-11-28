@@ -14,7 +14,6 @@ export function getSpriteUrl(pokemonName, variant = 'default') {
   const id = resolveSpriteId(pokemonName)
   if (id === null) return null
 
-  // Female variants have no HD artwork — return small sprite directly
   if (variant === 'female') return `${SPRITE_BASE}/pokemon/female/${id}.png`
   if (variant === 'shiny-female')
     return `${SPRITE_BASE}/pokemon/shiny/female/${id}.png`
@@ -37,7 +36,6 @@ function getSmallSpriteUrl(pokemonName, variant = 'default') {
 
 export function getBerrySprite(berryName) {
   if (!berryName) return null
-  // Special case: Nevermelt Ice uses different slug format
   if (berryName === 'Nevermelt Ice') {
     return '/sprites/items/never-melt-ice.png'
   }
@@ -51,10 +49,6 @@ export function resolveSpriteUrl(name, { variant, megaSpriteId, small } = {}) {
   return small ? getSmallSpriteUrl(name, v) : getSpriteUrl(name, v)
 }
 
-/**
- * Sprite for a roster member / partner object.
- * @param {{ name: string, spriteVariant?: string, megaSpriteId?: number }} member
- */
 export function resolveMemberSpriteUrl(member, { small = false } = {}) {
   if (!member) return null
   return resolveSpriteUrl(member.name, {
@@ -72,7 +66,6 @@ export function getMegaSpriteUrl(spriteId, variant = 'default') {
   return `${SPRITE_BASE}/pokemon/other/${path}/${shinySegment}${spriteId}.png`
 }
 
-/** @param {'team' | 'box' | 'temp'} source */
 export function generatePokemonId(source = 'team') {
   const base = Date.now().toString()
   if (source === 'team') return base
@@ -103,7 +96,6 @@ export function pickMemberFields(source) {
   return result
 }
 
-/** @param {Object} source - draftAction.value or an existing Pokemon object */
 export function buildPokemonMember(source, options = {}) {
   const isDraft = !!source.pokemon
   return {

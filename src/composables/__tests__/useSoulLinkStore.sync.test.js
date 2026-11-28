@@ -44,7 +44,7 @@ function buildRemote(rosters, teraEnabled, extra = {}) {
       rosters: rosters ?? base.rosters,
     },
     DEFAULT_GENERATION_RULESET,
-    teraEnabled,
+    teraEnabled
   )
 }
 
@@ -92,7 +92,7 @@ describe('useSoulLinkStore session sync', () => {
         return () => {
           subscription.callback = null
         }
-      },
+      }
     )
   })
 
@@ -128,7 +128,7 @@ describe('useSoulLinkStore session sync', () => {
             },
           ],
         }),
-        true,
+        true
       ),
     })
 
@@ -184,7 +184,7 @@ describe('useSoulLinkStore session sync', () => {
             },
           ],
         }),
-        false,
+        false
       ),
     })
 
@@ -197,13 +197,13 @@ describe('useSoulLinkStore session sync', () => {
     const retriedTeam =
       supabaseRepository.pushSessionState.mock.calls[1][1].rosters[LOCAL].team
     expect(
-      supabaseRepository.pushSessionState.mock.calls[1][1].teraEnabled,
+      supabaseRepository.pushSessionState.mock.calls[1][1].teraEnabled
     ).toBe(false)
     expect(retriedTeam.find((m) => m.id === 'shared-1')).toEqual(
-      expect.objectContaining({ teraType: null, updatedAt: 7000 }),
+      expect.objectContaining({ teraType: null, updatedAt: 7000 })
     )
     expect(retriedTeam.find((m) => m.id === 'local-only-1')).toEqual(
-      expect.objectContaining({ teraType: null, updatedAt: 6000 }),
+      expect.objectContaining({ teraType: null, updatedAt: 6000 })
     )
     expect(store.teraEnabled.value).toBe(false)
 
@@ -245,7 +245,7 @@ describe('useSoulLinkStore session sync', () => {
             }),
           ],
         }),
-        false,
+        false
       ),
     }
 
@@ -258,7 +258,7 @@ describe('useSoulLinkStore session sync', () => {
         id: 'member-1',
         teraType: null,
         updatedAt: 2000,
-      }),
+      })
     )
     expect(supabaseRepository.pushSessionState).not.toHaveBeenCalled()
 

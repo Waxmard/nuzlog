@@ -1,6 +1,5 @@
 <template>
   <div class="team-section-wrapper">
-    <!-- Swap Action Buttons (cancel/confirm) - shown only in swap mode -->
     <div v-if="swapMode" class="swap-action-buttons">
       <button class="swap-action-btn cancel" @click="handleCancelSwap">
         <span class="action-icon">✕</span>
@@ -10,12 +9,10 @@
       </button>
     </div>
 
-    <!-- Add Button (when not editing) -->
     <button v-if="!swapMode && !showDraftPanel" class="add-button" @click="handleAddClick">
       <span class="add-icon">+</span>
     </button>
 
-    <!-- Mode Toggle Button (long-press to collapse) -->
     <button
       class="mode-toggle"
       :class="{ 'draft-open': showDraftPanel }"
@@ -29,10 +26,8 @@
     </button>
 
     <div class="team-section">
-      <!-- Grid view transitions -->
       <Transition name="content-fade" mode="out-in">
         <div :key="'grid-' + viewMode">
-          <!-- Team Grid -->
           <div v-if="viewMode === 'team'" class="slot-grid">
             <TeamSlot
               v-for="pokemon in team"
@@ -41,7 +36,6 @@
               :generation-rules="generationRules"
               @edit="swapMode ? handleSwapSelect(pokemon.id) : handleEditPokemon(pokemon.id)"
             />
-            <!-- Empty slots for swap mode -->
             <TeamSlot
               v-for="i in emptyTeamSlotCount"
               :key="'team-empty-' + i"
@@ -50,7 +44,6 @@
             />
           </div>
 
-          <!-- Box Grid -->
           <div v-else-if="viewMode === 'box'" class="slot-grid slot-grid-scrollable">
             <TeamSlot
               v-for="pokemon in box"
@@ -67,7 +60,6 @@
             />
           </div>
 
-          <!-- Dead Grid -->
           <div v-else-if="viewMode === 'dead'" class="slot-grid slot-grid-scrollable">
             <div v-for="pokemon in dead" :key="pokemon.id" class="dead-slot">
               <TeamSlot
@@ -81,7 +73,6 @@
       </Transition>
     </div>
 
-    <!-- Draft Panel: independent fixed overlay -->
     <Transition name="panel-fade">
       <div
         v-if="showDraftPanel"
@@ -106,7 +97,6 @@
             @cancel="cancel"
             @swapSuggestion="handleSwapSuggestion"
           />
-          <!-- Moves Button -->
           <button
             v-if="draftAction?.pokemon"
             class="add-button moves-btn"
@@ -125,7 +115,6 @@
             </span>
             <span v-else class="moves-btn-placeholder">Moves</span>
           </button>
-          <!-- Revive Button (when editing a dead Pokemon) -->
           <button
             v-if="isEditingDead"
             class="add-button revive-mode"
@@ -133,7 +122,6 @@
           >
             <span class="add-icon">💓</span>
           </button>
-          <!-- Delete/Kill Button -->
           <button
             v-if="isEditing"
             class="add-button delete-mode"
@@ -141,7 +129,6 @@
           >
             <span class="add-icon">{{ deleteActionIcon }}</span>
           </button>
-          <!-- Swap Button -->
           <button
             v-if="isEditingForSwap"
             class="add-button swap-mode-btn"
@@ -312,19 +299,18 @@ watch(
   () => props.playerId,
   () => {
     viewMode.value = 'team'
-  },
+  }
 )
 
 watch(
   () => props.deathBoxMode,
   (isDeathBox) => {
     viewMode.value = isDeathBox ? 'dead' : 'box'
-  },
+  }
 )
 
 watch(swapMode, (isSwapMode) => {
   if (isSwapMode) {
-    // Show opposite view: editing team → show box, editing box → show team
     viewMode.value = draftAction.value?.isTeamPokemon ? 'box' : 'team'
   } else {
     viewMode.value = 'team'
@@ -332,11 +318,9 @@ watch(swapMode, (isSwapMode) => {
 })
 
 const emptyBoxSlotCount = computed(() => {
-  // Show 1 empty slot when box is empty (so there's something to interact with)
   if (viewMode.value === 'box' && !swapMode.value && props.box.length === 0)
     return 1
 
-  // In swap mode, show empty slot when editing a team Pokemon (to move team → box)
   if (
     swapMode.value &&
     viewMode.value === 'box' &&
@@ -348,7 +332,6 @@ const emptyBoxSlotCount = computed(() => {
 })
 
 const emptyTeamSlotCount = computed(() => {
-  // Always show 1 empty slot if team is empty (so there's something to interact with)
   if (props.team.length === 0 && viewMode.value === 'team' && !swapMode.value)
     return 1
   if (!swapMode.value || viewMode.value !== 'team') return 0
@@ -468,7 +451,6 @@ function handleReviveFromDraft() {
   cancel()
   emit('revivePokemon', id)
   emit('exitDeathBox')
-  // Switch to box view after the deathBoxMode watcher fires
   nextTick(() => {
     viewMode.value = 'box'
   })
@@ -809,19 +791,16 @@ function handleReviveFromDraft() {
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  /* No 2-column grid — TeamSection is only half the viewport in landscape split */
   .slot-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Center the dialog; remove wrapper scroll so click-outside works reliably */
   .draft-panel-wrapper {
     padding: var(--space-3);
     align-items: center;
     overflow-y: unset;
   }
 
-  /* Undo mobile full-width dialog */
   .draft-dialog-container {
     width: auto;
     margin: 0;
@@ -833,7 +812,6 @@ function handleReviveFromDraft() {
     margin-top: 0;
   }
 
-  /* Action buttons at dialog corners (--space-5 = 20px ≈ half of 36px button) */
   .draft-dialog-container .swap-mode-btn {
     top: calc(-1 * var(--space-5));
     right: calc(-1 * var(--space-5));
@@ -854,7 +832,6 @@ function handleReviveFromDraft() {
     left: calc(-1 * var(--space-5));
   }
 
-  /* When editing a dead Pokemon (revive + moves both visible), center moves */
   .draft-dialog-container .moves-btn.moves-btn-centered {
     bottom: calc(-1 * var(--space-5));
     left: 50%;

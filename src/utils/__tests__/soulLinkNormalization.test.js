@@ -42,7 +42,7 @@ describe('assertUniquePlayerIds', () => {
 
   it('throws on empty array', () => {
     expect(() => assertUniquePlayerIds([], 'test')).toThrow(
-      'at least one Soul Link player',
+      'at least one Soul Link player'
     )
   })
 
@@ -52,7 +52,7 @@ describe('assertUniquePlayerIds', () => {
       { id: 'same', name: 'B', isLocal: false },
     ]
     expect(() => assertUniquePlayerIds(dupes, 'test')).toThrow(
-      'unique Soul Link player ids',
+      'unique Soul Link player ids'
     )
   })
 })
@@ -66,13 +66,13 @@ describe('assertPlayerIdInSet', () => {
 
   it('throws when ID is not in set', () => {
     expect(() => assertPlayerIdInSet('unknown-id', validSet, 'test')).toThrow(
-      'valid Soul Link player id',
+      'valid Soul Link player id'
     )
   })
 
   it('uses custom label in error message', () => {
     expect(() =>
-      assertPlayerIdInSet('bad', validSet, 'test', 'device player id'),
+      assertPlayerIdInSet('bad', validSet, 'test', 'device player id')
     ).toThrow('valid Soul Link device player id')
   })
 })
@@ -86,7 +86,7 @@ describe('assertRosterKey', () => {
 
   it('throws on invalid keys', () => {
     expect(() => assertRosterKey('bench', 'test')).toThrow(
-      'roster key of team, box, or dead',
+      'roster key of team, box, or dead'
     )
   })
 })
@@ -104,9 +104,7 @@ describe('normalizePlayers', () => {
     const original = makePlayers()
     const result = normalizePlayers(original, 'test')
 
-    // Result is frozen (deep clone via cloneValue)
     expect(Object.isFrozen(result.players[0])).toBe(true)
-    // Original is not frozen
     expect(Object.isFrozen(original[0])).toBe(false)
   })
 
@@ -116,7 +114,7 @@ describe('normalizePlayers', () => {
       { id: PARTNER, name: 'B', isLocal: false },
     ]
     expect(() => normalizePlayers(players, 'test')).toThrow(
-      'exactly one local Soul Link player',
+      'exactly one local Soul Link player'
     )
   })
 
@@ -126,7 +124,7 @@ describe('normalizePlayers', () => {
       { id: PARTNER, name: 'B', isLocal: true },
     ]
     expect(() => normalizePlayers(players, 'test')).toThrow(
-      'exactly one local Soul Link player',
+      'exactly one local Soul Link player'
     )
   })
 })
@@ -151,7 +149,7 @@ describe('normalizePlayerScopedRecords', () => {
       existing,
       playerIds,
       factory,
-      'test',
+      'test'
     )
 
     expect(result[LOCAL].defeatedGyms).toEqual(['fire'])
@@ -161,7 +159,7 @@ describe('normalizePlayerScopedRecords', () => {
   it('throws on unknown player IDs', () => {
     const records = { 'unknown-id': {} }
     expect(() =>
-      normalizePlayerScopedRecords(records, playerIds, () => ({}), 'test'),
+      normalizePlayerScopedRecords(records, playerIds, () => ({}), 'test')
     ).toThrow('valid Soul Link player id')
   })
 
@@ -170,7 +168,7 @@ describe('normalizePlayerScopedRecords', () => {
       null,
       playerIds,
       () => 'default',
-      'test',
+      'test'
     )
     expect(result[LOCAL]).toBe('default')
     expect(result[PARTNER]).toBe('default')
@@ -185,7 +183,7 @@ describe('normalizeLocalPreferences', () => {
       undefined,
       playerIdSet,
       LOCAL,
-      'test',
+      'test'
     )
 
     expect(result.devicePlayerId).toBe(LOCAL)
@@ -214,7 +212,7 @@ describe('normalizeLocalPreferences', () => {
       cachedPlayerSlot: LOCAL,
     }
     expect(() =>
-      normalizeLocalPreferences(local, playerIdSet, LOCAL, 'test'),
+      normalizeLocalPreferences(local, playerIdSet, LOCAL, 'test')
     ).toThrow('devicePlayerId to match the local Soul Link player')
   })
 
@@ -225,7 +223,7 @@ describe('normalizeLocalPreferences', () => {
       cachedPlayerSlot: LOCAL,
     }
     expect(() =>
-      normalizeLocalPreferences(local, playerIdSet, LOCAL, 'test'),
+      normalizeLocalPreferences(local, playerIdSet, LOCAL, 'test')
     ).toThrow('valid Soul Link preferred player id')
   })
 })

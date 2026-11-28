@@ -1,3 +1,5 @@
+import { later } from './timers.js'
+
 function fallbackCopy(text) {
   const textarea = document.createElement('textarea')
   textarea.value = text
@@ -19,7 +21,7 @@ export function copyToClipboard(text, labelRef, resetMs = 2000) {
 
   function onSuccess() {
     labelRef.value = 'copied!'
-    setTimeout(() => {
+    later(() => {
       labelRef.value = 'tap to copy'
     }, resetMs)
   }

@@ -23,7 +23,13 @@
       "correctness": {
         "noUnusedVariables": "off",
         "noUnusedImports": "off",
-        "noVueDuplicateKeys": "off"
+        "noVueDuplicateKeys": "off",
+        "useExhaustiveDependencies": "error"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noImplicitAnyLet": "error",
+        "useIterableCallbackReturn": "error"
       },
       "complexity": {
         "noExcessiveCognitiveComplexity": "warn"
@@ -33,7 +39,10 @@
           "level": "error",
           "options": {
             "deniedGlobals": {
-              "structuredClone": "structuredClone fails on Vue reactive objects. Use cloneValue() from src/utils/clone.js instead."
+              "structuredClone": "structuredClone fails on Vue reactive objects. Use cloneValue() from src/utils/clone.js instead.",
+              "setTimeout": "Do not call setTimeout directly. Use later() or sleep() from src/utils/timers.js instead.",
+              "requestAnimationFrame": "Do not call requestAnimationFrame directly. Use the timer helpers in src/utils/timers.js instead.",
+              "requestIdleCallback": "Do not call requestIdleCallback directly. Use the timer helpers in src/utils/timers.js instead."
             }
           }
         },
@@ -46,13 +55,24 @@
   "javascript": {
     "formatter": {
       "quoteStyle": "single",
-      "semicolons": "asNeeded"
+      "semicolons": "asNeeded",
+      "trailingCommas": "es5"
     }
   },
   "overrides": [
     {
       "includes": ["**", "!src/utils/uuid.js", "!src/**/__tests__/**"],
       "plugins": ["./biome-plugins/no-crypto-randomuuid.grit"]
+    },
+    {
+      "includes": ["src/utils/timers.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off"
+          }
+        }
+      }
     }
   ]
 }

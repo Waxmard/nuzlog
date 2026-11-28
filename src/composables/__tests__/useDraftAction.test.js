@@ -427,9 +427,8 @@ describe('useDraftAction', () => {
       expect(draft.draftAction.value).toMatchObject(flag)
       expect(draft.draftAction.value[idField]).toBe('member-1')
 
-      // The other two id slots must be cleared so stale ids can't be reused.
       const cleared = ['editId', 'boxPokemonId', 'deadPokemonId'].filter(
-        (field) => field !== idField,
+        (field) => field !== idField
       )
       for (const field of cleared) {
         expect(draft.draftAction.value[field]).toBeNull()

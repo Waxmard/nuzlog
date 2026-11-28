@@ -1,7 +1,3 @@
-/**
- * Generate a UUID v4. Uses crypto.randomUUID() in secure contexts,
- * falls back to crypto.getRandomValues() otherwise (e.g. HTTP on mobile).
- */
 export function generateUUID() {
   if (typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()

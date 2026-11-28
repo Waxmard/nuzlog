@@ -46,7 +46,7 @@ describe('useRunOrchestration', () => {
     const orchestration = createOrchestration()
 
     expect(typeof orchestration.handleRenameViewedSoulLinkPlayer).toBe(
-      'function',
+      'function'
     )
   })
 

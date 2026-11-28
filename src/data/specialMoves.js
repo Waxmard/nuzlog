@@ -1,4 +1,3 @@
-// Special moves with unique type effectiveness
 export const SPECIAL_MOVES = {
   'Flying Press': {
     name: 'Flying Press',

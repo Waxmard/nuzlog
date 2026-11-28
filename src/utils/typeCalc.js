@@ -13,7 +13,7 @@ import { getMemberTypesForRules } from './generationRules.js'
 export function getTypeEffectiveness(
   attackingType,
   defendingType,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (!isTypeAvailable(attackingType, ruleset)) return 1
   if (!isTypeAvailable(defendingType, ruleset)) return 1
@@ -31,7 +31,7 @@ export function getTypeEffectiveness(
 export function getDefensiveMultiplier(
   attackingType,
   defenderTypes,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   let multiplier = 1
   for (const defType of defenderTypes) {
@@ -59,19 +59,17 @@ export function applyAbilityDefense(baseMultiplier, attackingType, ability) {
 export function getSpecialMoveEffectiveness(
   moveName,
   defenderType,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   const move = SPECIAL_MOVES[moveName]
   if (!move) return 1
 
-  // Flying Press: multiply effectiveness of both types
   if (move.types.length > 1) {
     return move.types.reduce((mult, type) => {
       return mult * getTypeEffectiveness(type, defenderType, ruleset)
     }, 1)
   }
 
-  // Freeze-Dry: check superEffective override
   if (move.superEffective?.includes(defenderType)) {
     return 2
   }
@@ -79,20 +77,18 @@ export function getSpecialMoveEffectiveness(
   return getTypeEffectiveness(move.types[0], defenderType, ruleset)
 }
 
-// Convert defensive multiplier to score points (full conversion)
 function multiplierToPoints(multiplier) {
-  if (multiplier === 0) return 2 // immunity
-  if (multiplier === 0.25) return 2 // double resist
-  if (multiplier === 0.5) return 1 // resist
-  if (multiplier === 2) return -1 // weakness
-  if (multiplier === 4) return -2 // double weakness
+  if (multiplier === 0) return 2
+  if (multiplier === 0.25) return 2
+  if (multiplier === 0.5) return 1
+  if (multiplier === 2) return -1
+  if (multiplier === 4) return -2
   return 0
 }
 
-// Convert defensive multiplier to score points (resistances only, for optional type coverage)
 function resistanceOnlyPoints(multiplier) {
-  if (multiplier === 0) return 2 // immunity
-  if (multiplier === 0.5) return 1 // resist
+  if (multiplier === 0) return 2
+  if (multiplier === 0.5) return 1
   return 0
 }
 
@@ -100,21 +96,19 @@ export function hasEffectiveMove(
   moves,
   gymType,
   specialMove = null,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
-  // Check special move first
   if (specialMove) {
     const effectiveness = getSpecialMoveEffectiveness(
       specialMove,
       gymType,
-      ruleset,
+      ruleset
     )
     if (effectiveness > 1) {
       return true
     }
   }
 
-  // Check regular move types
   for (const moveType of moves) {
     if (moveType && getTypeEffectiveness(moveType, gymType, ruleset) > 1) {
       return true
@@ -139,38 +133,34 @@ function scoreMember(gymType, member, ruleset) {
   multiplier = applyAbilityDefense(multiplier, gymType, member.ability)
   let score = multiplierToPoints(multiplier)
 
-  // Protean: move types act as additional defensive types (resistances only)
   const abilityData = ABILITIES[member.ability]
   if (abilityData?.protean && member.moves?.length) {
     score += bonusTypeResistanceScore(
       gymType,
       member.moves,
       memberTypes,
-      ruleset,
+      ruleset
     )
   }
 
-  // Mega evolution: extra types = resistances only (like Protean)
   if (member.megaTypes?.length) {
     score += bonusTypeResistanceScore(
       gymType,
       member.megaTypes,
       memberTypes,
-      ruleset,
+      ruleset
     )
   }
 
-  // Tera type: bonus defensive type = resistances only (like Mega)
   if (member.teraType) {
     score += bonusTypeResistanceScore(
       gymType,
       [member.teraType],
       memberTypes,
-      ruleset,
+      ruleset
     )
   }
 
-  // Check offensive coverage
   if (hasEffectiveMove(member.moves, gymType, member.specialMove, ruleset)) {
     score += 1
   }
@@ -181,7 +171,7 @@ function scoreMember(gymType, member, ruleset) {
 export function calculateScore(
   gymType,
   team,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   let score = 0
   for (const member of team) {
@@ -195,7 +185,6 @@ function compareGymScores(a, b) {
   return (a.berryCount ?? 0) - (b.berryCount ?? 0)
 }
 
-/** Scores every gym type for a team, worst-first. */
 export function scoreGyms(types, team, ruleset = DEFAULT_GENERATION_RULESET) {
   return types
     .map((type) => ({
@@ -214,7 +203,7 @@ function teamScoreProfile(
   team,
   defeatedGyms,
   pinnedGym = null,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   const pinnedScore = []
   const undefeatedScores = []
@@ -259,7 +248,6 @@ function compareArrays(a, b) {
   return a.length - b.length
 }
 
-/** Field order is the comparison precedence. */
 const PROFILE_FIELDS = [
   'pinnedScore',
   'undefeatedScores',
@@ -276,7 +264,6 @@ function compareProfiles(a, b) {
   return 0
 }
 
-/** Picks the highest-scoring candidate, or null for an empty list. */
 function bestOver(candidates, buildTeam, { defeatedGyms, pinnedGym, ruleset }) {
   let candidate = null
   let profile = null
@@ -286,7 +273,7 @@ function bestOver(candidates, buildTeam, { defeatedGyms, pinnedGym, ruleset }) {
       buildTeam(current),
       defeatedGyms,
       pinnedGym,
-      ruleset,
+      ruleset
     )
     if (!profile || compareProfiles(currentProfile, profile) > 0) {
       profile = currentProfile
@@ -304,7 +291,7 @@ export function findBestSwap(
   pool,
   defeatedGyms,
   pinnedGym = null,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (pool.length === 0) return null
 
@@ -312,7 +299,7 @@ export function findBestSwap(
     team,
     defeatedGyms,
     pinnedGym,
-    ruleset,
+    ruleset
   )
 
   const { candidate, profile } = bestOver(
@@ -321,7 +308,7 @@ export function findBestSwap(
       isTeamMember
         ? team.map((p) => (p.id === editingMember.id ? pooled : p))
         : team.map((p) => (p.id === pooled.id ? editingMember : p)),
-    { defeatedGyms, pinnedGym, ruleset },
+    { defeatedGyms, pinnedGym, ruleset }
   )
 
   return { candidate, improvement: compareProfiles(profile, currentProfile) }
@@ -332,23 +319,23 @@ export function findGlobalBestSwap(
   box,
   defeatedGyms,
   pinnedGym = null,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (team.length === 0 || box.length === 0) return null
   const currentProfile = teamScoreProfile(
     team,
     defeatedGyms,
     pinnedGym,
-    ruleset,
+    ruleset
   )
   const pairs = team.flatMap((teamMember) =>
-    box.map((boxMember) => ({ teamMember, boxMember })),
+    box.map((boxMember) => ({ teamMember, boxMember }))
   )
   const { candidate, profile } = bestOver(
     pairs,
     ({ teamMember, boxMember }) =>
       team.map((p) => (p.id === teamMember.id ? boxMember : p)),
-    { defeatedGyms, pinnedGym, ruleset },
+    { defeatedGyms, pinnedGym, ruleset }
   )
 
   return { ...candidate, improvement: compareProfiles(profile, currentProfile) }
@@ -359,7 +346,7 @@ export function calculateTypeSuggestionScore(
   team,
   defeatedGyms,
   pinnedGym = null,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   if (team.length === 0) return 0
 
@@ -378,14 +365,14 @@ export function calculateTypeSuggestionScore(
     team,
     defeatedGyms,
     pinnedGym,
-    ruleset,
+    ruleset
   )
   if (team.length < 6) {
     const profile = teamScoreProfile(
       [...team, hypothetical],
       defeatedGyms,
       pinnedGym,
-      ruleset,
+      ruleset
     )
     return compareProfiles(profile, currentProfile)
   }
@@ -394,7 +381,7 @@ export function calculateTypeSuggestionScore(
     team,
     (teamMember) =>
       team.map((p) => (p.id === teamMember.id ? hypothetical : p)),
-    { defeatedGyms, pinnedGym, ruleset },
+    { defeatedGyms, pinnedGym, ruleset }
   )
 
   return compareProfiles(profile, currentProfile)
@@ -403,17 +390,16 @@ export function calculateTypeSuggestionScore(
 export function calculateBerryTiebreaker(
   gymType,
   team,
-  ruleset = DEFAULT_GENERATION_RULESET,
+  ruleset = DEFAULT_GENERATION_RULESET
 ) {
   let count = 0
   for (const member of team) {
     const berryType = BERRIES[member.berry] ?? ITEMS[member.berry]
     if (member.berry && berryType === gymType) {
-      // Only count berry if the gym type deals super effective damage
       let multiplier = getDefensiveMultiplier(
         gymType,
         getMemberTypesForRules(member, ruleset),
-        ruleset,
+        ruleset
       )
       multiplier = applyAbilityDefense(multiplier, gymType, member.ability)
       if (multiplier > 1) {

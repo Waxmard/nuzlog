@@ -39,7 +39,7 @@ describe('useSoulLinkStore', () => {
     })
     expect(firstStore.players.value).toHaveLength(2)
     expect(firstStore.getPlayerRoster(SOUL_LINK_PLAYER_IDS.LOCAL).team).toEqual(
-      [],
+      []
     )
   })
 
@@ -52,7 +52,7 @@ describe('useSoulLinkStore', () => {
       createDefaultSoulLinkMember({
         id: 'member-1',
         speciesName: 'Mudkip',
-      }),
+      })
     )
 
     const runStateView = store.runState.value
@@ -105,7 +105,7 @@ describe('useSoulLinkStore', () => {
     expect(store.generationRules.value).toBe(GENERATION_RULESETS.PRE_GEN_6)
     expect(store.sessionMetadata.value.sessionId).toBe('session-2')
     expect(store.localPreferences.value.preferredPlayerId).toBe(
-      SOUL_LINK_PLAYER_IDS.PARTNER,
+      SOUL_LINK_PLAYER_IDS.PARTNER
     )
     expect(store.getPlayerRoster(SOUL_LINK_PLAYER_IDS.LOCAL).team).toEqual([
       expect.objectContaining({
@@ -123,11 +123,11 @@ describe('useSoulLinkStore', () => {
           generation: DEFAULT_GENERATION_RULESET,
           teraEnabled: false,
         },
-      }),
+      })
     )
     expect(store.sessionMetadata.value.sessionId).toBeNull()
     expect(store.localPreferences.value.cachedPlayerSlot).toBe(
-      SOUL_LINK_PLAYER_IDS.LOCAL,
+      SOUL_LINK_PLAYER_IDS.LOCAL
     )
   })
 
@@ -141,7 +141,7 @@ describe('useSoulLinkStore', () => {
       createDefaultSoulLinkMember({
         id: 'member-reset-1',
         speciesName: 'Torchic',
-      }),
+      })
     )
 
     store.setGenerationRules(GENERATION_RULESETS.PRE_GEN_6)
@@ -240,10 +240,10 @@ describe('useSoulLinkStore', () => {
       expect.objectContaining({
         defeatedGyms: ['rock'],
         pinnedGym: 'electric',
-      }),
+      })
     )
     expect(
-      store.getPlayerGymProgress(SOUL_LINK_PLAYER_IDS.LOCAL).updatedAt,
+      store.getPlayerGymProgress(SOUL_LINK_PLAYER_IDS.LOCAL).updatedAt
     ).toEqual(expect.any(Number))
   })
 
@@ -292,7 +292,7 @@ describe('useSoulLinkStore', () => {
         speciesName: 'Treecko',
         catchLocation: 'Route 1',
         pairId: 'partner-linked',
-      }),
+      })
     )
     store.addRosterMember(
       SOUL_LINK_PLAYER_IDS.PARTNER,
@@ -303,14 +303,14 @@ describe('useSoulLinkStore', () => {
         catchLocation: 'Route 1',
         pairId: 'local-linked',
         ownerPlayerId: SOUL_LINK_PLAYER_IDS.PARTNER,
-      }),
+      })
     )
 
     store.killRosterMember(SOUL_LINK_PLAYER_IDS.LOCAL, 'team', 'local-linked')
     store.killRosterMember(
       SOUL_LINK_PLAYER_IDS.PARTNER,
       'team',
-      'partner-linked',
+      'partner-linked'
     )
 
     expect(store.getPlayerDead(SOUL_LINK_PLAYER_IDS.LOCAL)).toEqual([
@@ -352,7 +352,7 @@ describe('useSoulLinkStore', () => {
       createDefaultSoulLinkMember({
         id: 'member-dead-1',
         speciesName: 'Gastly',
-      }),
+      })
     )
     store.killRosterMember(SOUL_LINK_PLAYER_IDS.LOCAL, 'team', 'member-dead-1')
 
@@ -383,7 +383,7 @@ describe('useSoulLinkStore', () => {
     })
 
     expect(store.localPreferences.value.cachedPlayerSlot).toBe(
-      SOUL_LINK_PLAYER_IDS.PARTNER,
+      SOUL_LINK_PLAYER_IDS.PARTNER
     )
     expect(store.localPreferences.value.notifications.gymProgress).toBe(false)
   })
@@ -396,7 +396,7 @@ describe('useSoulLinkStore', () => {
         local: {
           devicePlayerId: 'unknown-player',
         },
-      }),
+      })
     ).toThrow(/valid Soul Link device player id/i)
 
     expect(() =>
@@ -407,7 +407,7 @@ describe('useSoulLinkStore', () => {
             box: [],
           },
         },
-      }),
+      })
     ).toThrow(/valid Soul Link player id/i)
 
     expect(() =>
@@ -416,17 +416,17 @@ describe('useSoulLinkStore', () => {
           { id: 'player-a', name: 'Alpha', isLocal: false },
           { id: 'player-b', name: 'Beta', isLocal: false },
         ],
-      }),
+      })
     ).toThrow(/exactly one local Soul Link player/i)
 
     expect(() =>
       store.setLocalPreferences({
         devicePlayerId: 'unknown-player',
-      }),
+      })
     ).toThrow(/valid Soul Link device player id/i)
 
     expect(() => store.setCachedPlayerSlot('unknown-player')).toThrow(
-      /valid Soul Link player id/i,
+      /valid Soul Link player id/i
     )
   })
 
@@ -488,27 +488,27 @@ describe('useSoulLinkStore', () => {
     const currentRemote = buildRemoteState(
       store.runState.value.soulLink,
       store.runState.value.rules.generation,
-      true,
+      true
     )
     const merged = mergeRemoteState(staleLocal, currentRemote)
 
     expect(
-      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].team[0].teraType,
+      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].team[0].teraType
     ).toBeNull()
     expect(
-      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].box[0].teraType,
+      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].box[0].teraType
     ).toBeNull()
     expect(
-      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].dead[0].teraType,
+      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].dead[0].teraType
     ).toBeNull()
     expect(
-      merged.rosters[SOUL_LINK_PLAYER_IDS.PARTNER].team[0].teraType,
+      merged.rosters[SOUL_LINK_PLAYER_IDS.PARTNER].team[0].teraType
     ).toBeNull()
     expect(
-      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].team[0].updatedAt,
+      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].team[0].updatedAt
     ).toBeGreaterThan(clock)
     expect(
-      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].box[0].updatedAt,
+      merged.rosters[SOUL_LINK_PLAYER_IDS.LOCAL].box[0].updatedAt
     ).toBeGreaterThan(10)
     expect(merged.rosters[SOUL_LINK_PLAYER_IDS.PARTNER].team[0]).toEqual(
       expect.objectContaining({
@@ -517,7 +517,7 @@ describe('useSoulLinkStore', () => {
         nickname: 'Blaze',
         ownerPlayerId: SOUL_LINK_PLAYER_IDS.PARTNER,
         teraType: null,
-      }),
+      })
     )
   })
 })

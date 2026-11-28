@@ -81,7 +81,7 @@ describe('soulLinkModel helpers', () => {
         id: 'member-1',
         speciesName: 'Bulbasaur',
         ownerPlayerId: SOUL_LINK_PLAYER_IDS.PARTNER,
-      }),
+      })
     ).toEqual({
       id: 'member-1',
       speciesName: 'Bulbasaur',
@@ -332,12 +332,12 @@ describe('mergePlayerRoster', () => {
     const result = mergePlayerRoster(local, emptyRoster())
     const allMembers = [...result.team, ...result.box]
     const gastlys = allMembers.filter(
-      (m) => m.catchLocation === 'Pokemon Tower',
+      (m) => m.catchLocation === 'Pokemon Tower'
     )
     expect(gastlys).toHaveLength(1)
     expect(gastlys[0].id).toBe('new-gastly')
     expect(result._tombstones).toContainEqual(
-      expect.objectContaining({ memberId: 'old-gastly' }),
+      expect.objectContaining({ memberId: 'old-gastly' })
     )
   })
 
@@ -368,7 +368,7 @@ describe('mergePlayerRoster', () => {
     expect(result.box).toHaveLength(1)
     expect(result.box[0].id).toBe('device-b-gastly')
     expect(result._tombstones).toContainEqual(
-      expect.objectContaining({ memberId: 'device-a-gastly' }),
+      expect.objectContaining({ memberId: 'device-a-gastly' })
     )
   })
 
@@ -497,12 +497,12 @@ describe('repairPairings', () => {
       [P1]: roster(
         [],
         [],
-        [slMember('a', { catchLocation: 'Route 1', pairId: 'b' })],
+        [slMember('a', { catchLocation: 'Route 1', pairId: 'b' })]
       ),
       [P2]: roster(
         [],
         [],
-        [slMember('b', { catchLocation: 'route 1', pairId: 'a' })],
+        [slMember('b', { catchLocation: 'route 1', pairId: 'a' })]
       ),
     }
     const result = repairPairings(rosters, playerIds)
@@ -515,7 +515,7 @@ describe('repairPairings', () => {
       [P1]: roster(
         [],
         [],
-        [slMember('a', { catchLocation: 'Route 1', pairId: 'missing' })],
+        [slMember('a', { catchLocation: 'Route 1', pairId: 'missing' })]
       ),
       [P2]: roster(),
     }

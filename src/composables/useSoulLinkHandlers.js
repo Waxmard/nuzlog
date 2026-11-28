@@ -18,7 +18,7 @@ import { useSoulLinkStore } from './useSoulLinkStore.js'
 export function useSoulLinkHandlers(
   viewedSoulLinkPlayerId,
   soulLinkGenerationRules,
-  soulLinkPlayers,
+  soulLinkPlayers
 ) {
   const {
     getPlayerRoster,
@@ -46,8 +46,6 @@ export function useSoulLinkHandlers(
   const linkedDeleteTarget = ref(null)
   const soulLinkSwapOriginalRoster = ref(null)
 
-  // --- Soul Link helpers ---
-
   function getSoulLinkRoster() {
     return getPlayerRoster(viewedSoulLinkPlayerId.value)
   }
@@ -58,7 +56,7 @@ export function useSoulLinkHandlers(
 
   function findPartnerPlayerId() {
     return soulLinkPlayers.value.find(
-      (p) => p.id !== viewedSoulLinkPlayerId.value,
+      (p) => p.id !== viewedSoulLinkPlayerId.value
     )?.id
   }
 
@@ -75,7 +73,7 @@ export function useSoulLinkHandlers(
       playerId,
       memberId,
       rosterKey,
-      getPairingContext(),
+      getPairingContext()
     )
   }
 
@@ -89,7 +87,7 @@ export function useSoulLinkHandlers(
   function findDeadPartnerForDraft() {
     const partnerId = findPartnerPlayerId()
     const catchLocation = normalizeCatchLocation(
-      draftAction.value?.catchLocation,
+      draftAction.value?.catchLocation
     )
     if (!partnerId || !catchLocation) return null
 
@@ -97,12 +95,10 @@ export function useSoulLinkHandlers(
     return (
       (partnerRoster.dead ?? []).find(
         (member) =>
-          normalizeCatchLocation(member.catchLocation) === catchLocation,
+          normalizeCatchLocation(member.catchLocation) === catchLocation
       ) ?? null
     )
   }
-
-  // --- Soul Link gym handlers ---
 
   function handleSoulLinkDefeatGym(type) {
     const pid = viewedSoulLinkPlayerId.value
@@ -124,14 +120,12 @@ export function useSoulLinkHandlers(
     updatePlayerGymProgress(viewedSoulLinkPlayerId.value, { pinnedGym: type })
   }
 
-  // --- Soul Link delete handlers ---
-
   function findLinkedDeleteTarget(playerId, memberId, rosterKey) {
     return findLinkedDeleteTargetUtil(
       playerId,
       memberId,
       rosterKey,
-      getPairingContext(),
+      getPairingContext()
     )
   }
 
@@ -154,20 +148,18 @@ export function useSoulLinkHandlers(
     removeSoulLinkRosterMember(
       t.partnerPlayerId,
       t.partnerRosterKey,
-      t.partnerMemberId,
+      t.partnerMemberId
     )
 
     linkedDeleteTarget.value = null
     cancel()
   }
 
-  // --- Soul Link confirm draft handlers ---
-
   function confirmSoulLinkMemberUpdate(pid, rosterKey, memberId) {
     const uiMember = buildPokemonMember(draftAction.value, { id: memberId })
     const slMember = adaptUiMemberToSoulLinkMember(
       { ...uiMember, catchLocation: draftAction.value.catchLocation ?? null },
-      pid,
+      pid
     )
     const { id, ownerPlayerId, ...updates } = slMember
     updateRosterMember(pid, rosterKey, memberId, updates)
@@ -180,7 +172,7 @@ export function useSoulLinkHandlers(
     const tempMember = buildSoulLinkMemberFromDraft(
       draftAction.value,
       pid,
-      'temp',
+      'temp'
     )
     addRosterMember(pid, 'box', tempMember)
 
@@ -207,7 +199,7 @@ export function useSoulLinkHandlers(
       const deadMember = buildSoulLinkMemberFromDraft(
         draftAction.value,
         pid,
-        'dead',
+        'dead'
       )
       addRosterMember(pid, 'dead', deadMember)
       reconcileSoulLinkPairing(pid, deadMember.id, 'dead')
@@ -231,14 +223,14 @@ export function useSoulLinkHandlers(
     const newMember = buildSoulLinkMemberFromDraft(
       draftAction.value,
       pid,
-      rosterKey,
+      rosterKey
     )
 
     if (rosterKey !== 'dead' && findDeadPartnerForDraft()) {
       const deadMember = buildSoulLinkMemberFromDraft(
         draftAction.value,
         pid,
-        'dead',
+        'dead'
       )
       addRosterMember(pid, 'dead', deadMember)
       reconcileSoulLinkPairing(pid, deadMember.id, 'dead')
@@ -286,7 +278,7 @@ export function useSoulLinkHandlers(
     const newMember = buildSoulLinkMemberFromDraft(
       draftAction.value,
       pid,
-      'team',
+      'team'
     )
 
     const result = confirmSoulLinkDraftByType(pid, newMember)
@@ -295,13 +287,11 @@ export function useSoulLinkHandlers(
     return result
   }
 
-  // --- Soul Link swap handlers ---
-
   function handleSoulLinkCancelSwap() {
     if (soulLinkSwapOriginalRoster.value) {
       setPlayerRoster(
         viewedSoulLinkPlayerId.value,
-        soulLinkSwapOriginalRoster.value,
+        soulLinkSwapOriginalRoster.value
       )
     }
     exitSwapMode()
@@ -316,7 +306,7 @@ export function useSoulLinkHandlers(
         ...buildSoulLinkMemberFromDraft(draftAction.value, pid, 'team'),
         id: boxPokemonId,
       },
-      boxedMember,
+      boxedMember
     )
 
     if (targetId === null) {
@@ -334,10 +324,10 @@ export function useSoulLinkHandlers(
     const now = Date.now()
     setPlayerRoster(pid, {
       team: roster.team.map((m) =>
-        m.id === targetId ? { ...inHandMember, updatedAt: now } : m,
+        m.id === targetId ? { ...inHandMember, updatedAt: now } : m
       ),
       box: roster.box.map((m) =>
-        m.id === boxPokemonId ? { ...targetMember, updatedAt: now } : m,
+        m.id === boxPokemonId ? { ...targetMember, updatedAt: now } : m
       ),
     })
 
@@ -357,7 +347,7 @@ export function useSoulLinkHandlers(
         ...buildSoulLinkMemberFromDraft(draftAction.value, pid, 'team'),
         id: teamPokemonId,
       },
-      teamMember,
+      teamMember
     )
 
     if (targetId === null) {
@@ -375,10 +365,10 @@ export function useSoulLinkHandlers(
     const now = Date.now()
     setPlayerRoster(pid, {
       team: roster.team.map((m) =>
-        m.id === teamPokemonId ? { ...targetMember, updatedAt: now } : m,
+        m.id === teamPokemonId ? { ...targetMember, updatedAt: now } : m
       ),
       box: roster.box.map((m) =>
-        m.id === targetId ? { ...inHandMember, updatedAt: now } : m,
+        m.id === targetId ? { ...inHandMember, updatedAt: now } : m
       ),
     })
 
@@ -420,10 +410,10 @@ export function useSoulLinkHandlers(
       const now = Date.now()
       setPlayerRoster(pid, {
         team: roster.team.map((m) =>
-          m.id === currentId ? { ...boxMember, updatedAt: now } : m,
+          m.id === currentId ? { ...boxMember, updatedAt: now } : m
         ),
         box: roster.box.map((m) =>
-          m.id === candidateId ? { ...teamMember, updatedAt: now } : m,
+          m.id === candidateId ? { ...teamMember, updatedAt: now } : m
         ),
       })
 
@@ -445,21 +435,17 @@ export function useSoulLinkHandlers(
     enterSwapMode()
   }
 
-  // --- Soul Link death handlers ---
-
   function handleSoulLinkKillPokemon({ id, rosterKey }) {
     const pid = viewedSoulLinkPlayerId.value
     const target = findLinkedDeleteTarget(pid, id, rosterKey)
 
-    // Kill the member
     killRosterMember(pid, rosterKey, id)
 
-    // Kill the paired partner too
     if (target) {
       killRosterMember(
         target.partnerPlayerId,
         target.partnerRosterKey,
-        target.partnerMemberId,
+        target.partnerMemberId
       )
     }
 
@@ -472,10 +458,8 @@ export function useSoulLinkHandlers(
     const member = deadRoster.find((m) => m.id === memberId)
     if (!member) return
 
-    // Revive the member
     reviveRosterMember(pid, memberId)
 
-    // Revive the paired partner if they're also dead
     const partnerPid = findPartnerPlayerId()
     if (member.pairId && partnerPid) {
       const partnerDead = getPlayerDead(partnerPid)

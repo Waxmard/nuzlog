@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient.js'
 function assertClient() {
   if (!supabase) {
     throw new Error(
-      'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
+      'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
     )
   }
   return supabase
@@ -66,7 +66,7 @@ export function createSupabaseRepository() {
 
       if (error) {
         throw new Error(
-          `Failed to fetch session by invite code: ${error.message}`,
+          `Failed to fetch session by invite code: ${error.message}`
         )
       }
       return data ? mapRow(data) : null
@@ -120,7 +120,7 @@ export function createSupabaseRepository() {
             table: 'sessions',
             filter: `id=eq.${sessionId}`,
           },
-          (payload) => onUpdate(mapRow(payload.new)),
+          (payload) => onUpdate(mapRow(payload.new))
         )
         .subscribe()
 

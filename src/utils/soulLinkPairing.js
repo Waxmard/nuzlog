@@ -31,7 +31,7 @@ export function findLinkedDeleteTarget(
   playerId,
   memberId,
   rosterKey,
-  { getPlayerRoster, partnerId },
+  { getPlayerRoster, partnerId }
 ) {
   const roster = getPlayerRoster(playerId)
   const member = roster[rosterKey].find((m) => m.id === memberId)
@@ -40,7 +40,7 @@ export function findLinkedDeleteTarget(
 
   const partnerRoster = getPlayerRoster(partnerId)
   const partnerMember = getAllMembers(partnerRoster).find(
-    (m) => m.id === member.pairId,
+    (m) => m.id === member.pairId
   )
   if (!partnerMember) return null
 
@@ -57,13 +57,13 @@ function clearPartnerPairing(
   partnerId,
   partnerRoster,
   existingPartner,
-  updateRosterMember,
+  updateRosterMember
 ) {
   updateRosterMember(
     partnerId,
     findRosterKey(partnerRoster, existingPartner.id),
     existingPartner.id,
-    { pairId: null },
+    { pairId: null }
   )
 }
 
@@ -72,14 +72,14 @@ function displaceOldPairOfPartner(playerId, memberId, matchingPartner, ctx) {
 
   const myRoster = ctx.getPlayerRoster(playerId)
   const oldPairOfPartner = getAllMembers(myRoster).find(
-    (m) => m.id === matchingPartner.pairId,
+    (m) => m.id === matchingPartner.pairId
   )
   if (oldPairOfPartner) {
     ctx.updateRosterMember(
       playerId,
       findRosterKey(myRoster, oldPairOfPartner.id),
       oldPairOfPartner.id,
-      { pairId: null },
+      { pairId: null }
     )
   }
 }
@@ -88,7 +88,7 @@ export function reconcileSoulLinkPairing(
   playerId,
   memberId,
   rosterKey,
-  { getPlayerRoster, updateRosterMember, partnerId },
+  { getPlayerRoster, updateRosterMember, partnerId }
 ) {
   const roster = getPlayerRoster(playerId)
   const member = roster[rosterKey].find((m) => m.id === memberId)
@@ -108,7 +108,7 @@ export function reconcileSoulLinkPairing(
         partnerId,
         partnerRoster,
         existingPartner,
-        updateRosterMember,
+        updateRosterMember
       )
     }
     updateRosterMember(playerId, rosterKey, memberId, { pairId: null })
@@ -124,7 +124,7 @@ export function reconcileSoulLinkPairing(
         partnerId,
         findRosterKey(partnerRoster, existingPartner.id),
         existingPartner.id,
-        { pairId: memberId },
+        { pairId: memberId }
       )
     }
     return
@@ -135,14 +135,14 @@ export function reconcileSoulLinkPairing(
       partnerId,
       partnerRoster,
       existingPartner,
-      updateRosterMember,
+      updateRosterMember
     )
   }
 
   const matchingPartner = allPartnerMembers.find(
     (m) =>
       normalizeCatchLocation(m.catchLocation) === normalizedCatchLocation &&
-      m.id !== member.pairId,
+      m.id !== member.pairId
   )
 
   if (matchingPartner) {
@@ -157,7 +157,7 @@ export function reconcileSoulLinkPairing(
       partnerId,
       findRosterKey(partnerRoster, matchingPartner.id),
       matchingPartner.id,
-      { pairId: memberId },
+      { pairId: memberId }
     )
   } else {
     updateRosterMember(playerId, rosterKey, memberId, { pairId: null })

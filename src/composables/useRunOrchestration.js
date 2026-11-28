@@ -8,6 +8,7 @@ import {
   RUN_MODES,
 } from '../utils/runSnapshot.js'
 import { resolveMostRecentRunMode } from '../utils/runStartup.js'
+import { sleep } from '../utils/timers.js'
 import { useDraftAction } from './useDraftAction.js'
 import { useRunModeStore } from './useRunModeStore.js'
 import { registerSoloSyncScheduler, useRunStore } from './useRunStore.js'
@@ -99,7 +100,7 @@ export function useRunOrchestration({
   const viewedSoulLinkPlayer = computed(() => {
     return (
       soulLinkPlayers.value.find(
-        (player) => player.id === viewedSoulLinkPlayerId.value,
+        (player) => player.id === viewedSoulLinkPlayerId.value
       ) ?? soulLinkPlayers.value[0]
     )
   })
@@ -122,7 +123,7 @@ export function useRunOrchestration({
     return {
       loadSessionId: () => {
         const run = soloRunList.value.find(
-          (r) => r.id === soloActiveRunId.value,
+          (r) => r.id === soloActiveRunId.value
         )
         return run?.sessionId ?? null
       },
@@ -139,7 +140,7 @@ export function useRunOrchestration({
     initSoloSyncSession(
       () => buildSoloSnapshot(),
       (s) => applySoloRemoteSnapshot(s),
-      buildSoloSessionCallbacks(),
+      buildSoloSessionCallbacks()
     )
       .then(() => subscribeSolo())
       .catch((err) => console.error('Failed to init solo sync session:', err))
@@ -155,29 +156,29 @@ export function useRunOrchestration({
   const soloCopyLabel = ref('tap to copy')
   const isSoloMode = computed(() => currentRunMode.value === RUN_MODES.SOLO)
   const currentActiveRunId = computed(() =>
-    isSoloMode.value ? soloActiveRunId.value : activeRunId.value,
+    isSoloMode.value ? soloActiveRunId.value : activeRunId.value
   )
   const isSupabaseAvailable = !!supabase
   const hasRemoteSession = computed(
-    () => !isSoloMode.value && !!soulLinkSessionMetadata.value?.sessionId,
+    () => !isSoloMode.value && !!soulLinkSessionMetadata.value?.sessionId
   )
   const hasSoloRemoteSession = computed(
-    () => isSoloMode.value && !!soloSessionId.value,
+    () => isSoloMode.value && !!soloSessionId.value
   )
 
   const soloRunDisplayName = computed(() => {
     const activeRun = soloRunList.value.find(
-      (r) => r.id === soloActiveRunId.value,
+      (r) => r.id === soloActiveRunId.value
     )
     return activeRun?.name || 'Weakness Calculator'
   })
 
   const inactiveRuns = computed(() =>
-    runList.value.filter((r) => r.id !== activeRunId.value),
+    runList.value.filter((r) => r.id !== activeRunId.value)
   )
 
   const inactiveSoloRuns = computed(() =>
-    soloRunList.value.filter((r) => r.id !== soloActiveRunId.value),
+    soloRunList.value.filter((r) => r.id !== soloActiveRunId.value)
   )
 
   const allInactiveRuns = computed(() => {
@@ -199,11 +200,11 @@ export function useRunOrchestration({
   })
 
   const isSoloDeleteTarget = computed(() =>
-    soloRunList.value.some((r) => r.id === deleteRunTarget.value),
+    soloRunList.value.some((r) => r.id === deleteRunTarget.value)
   )
 
   const activeLoadError = computed(() =>
-    isSoloMode.value ? loadError.value : soulLinkLoadError.value,
+    isSoloMode.value ? loadError.value : soulLinkLoadError.value
   )
 
   const modeHandlers = {
@@ -214,7 +215,7 @@ export function useRunOrchestration({
       resyncFromRemote: () => {
         if (!hasSoloRemoteSession.value) return
         syncSoloSession().catch((err) =>
-          console.error('Solo foreground re-sync failed:', err),
+          console.error('Solo foreground re-sync failed:', err)
         )
       },
     },
@@ -225,7 +226,7 @@ export function useRunOrchestration({
       resyncFromRemote: () => {
         if (!hasRemoteSession.value) return
         syncSoulLinkSession().catch((err) =>
-          console.error('Foreground re-sync failed:', err),
+          console.error('Foreground re-sync failed:', err)
         )
       },
     },
@@ -282,7 +283,7 @@ export function useRunOrchestration({
 
   function handleViewOtherSoulLinkPlayer() {
     const other = soulLinkPlayers.value.find(
-      (player) => player.id !== viewedSoulLinkPlayerId.value,
+      (player) => player.id !== viewedSoulLinkPlayerId.value
     )
     if (other) {
       setCachedPlayerSlot(other.id)
@@ -303,7 +304,6 @@ export function useRunOrchestration({
     const trimmed = event.target.value.trim()
     if (!soloActiveRunId.value) return
     const currentName = soloRunDisplayName.value
-    // If cleared or set to default, store null (shows placeholder)
     const nextName =
       !trimmed || trimmed === 'Weakness Calculator' ? null : trimmed
     const currentStored =
@@ -349,7 +349,7 @@ export function useRunOrchestration({
     try {
       const repo = createSupabaseRepository()
       const session = await repo.fetchSessionByInviteCode(
-        code.toUpperCase().trim(),
+        code.toUpperCase().trim()
       )
 
       if (!session) {
@@ -392,7 +392,7 @@ export function useRunOrchestration({
     if (runId !== activeRunId.value) {
       await switchToRun(
         runId,
-        isSoloMode.value ? null : buildSoulLinkSnapshot(),
+        isSoloMode.value ? null : buildSoulLinkSnapshot()
       )
     }
     await loadSoulLinkData()
@@ -406,7 +406,7 @@ export function useRunOrchestration({
       createSoulLinkSession()
         .then(() => subscribeSoulLink())
         .catch((err) =>
-          console.error('Session creation after run switch failed:', err),
+          console.error('Session creation after run switch failed:', err)
         )
     }
 
@@ -467,7 +467,6 @@ export function useRunOrchestration({
       clearUI: () => {},
     })
 
-    // Clean up the run that was displaced by the join
     if (previousRunId && previousRunId !== soloActiveRunId.value) {
       await deleteSoloRun(previousRunId)
     }
@@ -573,7 +572,7 @@ export function useRunOrchestration({
     if (runId === soloActiveRunId.value && isSoloMode.value) return
     await switchToSoloRunCore(
       runId,
-      isSoloMode.value ? buildSoloSnapshot() : null,
+      isSoloMode.value ? buildSoloSnapshot() : null
     )
   }
 
@@ -586,7 +585,6 @@ export function useRunOrchestration({
     if (result.nextRunId) {
       await switchToSoloRunCore(result.nextRunId, null)
     } else if (activeRunId.value) {
-      // No more solo runs — switch to the active soul link run
       await clearTransientUiState()
       unsubscribeSolo()
       await switchToRun(activeRunId.value, null)
@@ -597,11 +595,10 @@ export function useRunOrchestration({
         syncSoulLinkSession()
           .then(() => subscribeSoulLink())
           .catch((err) =>
-            console.error('Sync after last solo delete failed:', err),
+            console.error('Sync after last solo delete failed:', err)
           )
       }
     } else {
-      // No runs of any kind — create a fresh solo run
       await startFreshSoloRun()
     }
   }
@@ -642,15 +639,13 @@ export function useRunOrchestration({
 
     const startupMode = await restoreMostRecentRun(initialRunMode)
 
-    // Sync must settle before first render to avoid a team-reorder flash;
-    // race a timeout so offline users aren't stuck waiting on Supabase.
     if (startupMode === RUN_MODES.SOLO && isSupabaseAvailable) {
       const syncPromise = (async () => {
         try {
           await initSoloSyncSession(
             () => buildSoloSnapshot(),
             (snapshot) => applySoloRemoteSnapshot(snapshot),
-            buildSoloSessionCallbacks(),
+            buildSoloSessionCallbacks()
           )
         } catch (err) {
           console.error('Failed to init solo sync session:', err)
@@ -666,10 +661,7 @@ export function useRunOrchestration({
         }
       })()
 
-      await Promise.race([
-        syncPromise,
-        new Promise((resolve) => setTimeout(resolve, 3000)),
-      ])
+      await Promise.race([syncPromise, sleep(3000)])
     }
 
     ready.value = true

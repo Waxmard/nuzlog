@@ -10,7 +10,6 @@
       <h3 class="column-title">{{ title }}</h3>
     </div>
 
-    <!-- Pin slot as absolute overlay, not in grid flow -->
     <div
       v-if="isDragging"
       class="pin-slot-overlay"
@@ -50,6 +49,7 @@
 
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
+import { later } from '../utils/timers.js'
 import GymRow from './GymRow.vue'
 
 const props = defineProps({
@@ -77,7 +77,6 @@ const props = defineProps({
 
 const emit = defineEmits(['gymClick', 'pin'])
 
-// Drag state
 const isDragging = ref(false)
 const draggedType = ref(null)
 const isPinSlotHover = ref(false)
@@ -87,7 +86,6 @@ const justDragged = ref(false)
 function onRowDragStart(type, event) {
   isDragging.value = true
   draggedType.value = type
-  // Set drag data for the drag operation
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', type)
@@ -100,7 +98,6 @@ function onDragEnd() {
   draggedType.value = null
 }
 
-// Touch drag handlers for mobile
 const PIN_SLOT_HEIGHT = 60
 
 function onTouchDragStart(type) {
@@ -118,11 +115,8 @@ function onTouchMove(event) {
 function onTouchEnd(event) {
   if (!touchDragType.value) return
 
-  // Always prevent synthetic click when a drag was active
   event.preventDefault()
 
-  // Final position check — covers cases where touchmove barely fires
-  // (e.g. first gym slot whose drag handle is already in the pin zone)
   const touch = event.changedTouches[0]
   if (touch) {
     isPinSlotHover.value = touch.clientY < PIN_SLOT_HEIGHT
@@ -132,16 +126,13 @@ function onTouchEnd(event) {
     emit('pin', touchDragType.value)
   }
 
-  // Reset all state
   isDragging.value = false
   isPinSlotHover.value = false
   touchDragType.value = null
   draggedType.value = null
 
-  // Suppress any gym clicks briefly — preventDefault on touchend alone
-  // doesn't reliably block synthetic clicks in all browsers
   justDragged.value = true
-  setTimeout(() => {
+  later(() => {
     justDragged.value = false
   }, 400)
 }
@@ -168,7 +159,6 @@ function onDropPin() {
   draggedType.value = null
 }
 
-// Fallback cleanup in case drag events don't fire properly
 onMounted(() => {
   document.addEventListener('dragend', onDragEnd)
   document.addEventListener('mouseup', onDragEnd)
@@ -245,7 +235,7 @@ onUnmounted(() => {
 }
 
 .column-header {
-  display: none; /* hidden by default (landscape) */
+  display: none;
 }
 
 @media (orientation: portrait) {

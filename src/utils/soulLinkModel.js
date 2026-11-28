@@ -34,7 +34,7 @@ function createDefaultSoulLinkPlayers() {
     createDefaultSoulLinkPlayer(
       SOUL_LINK_PLAYER_IDS.PARTNER,
       'Player 2',
-      false,
+      false
     ),
   ]
 }
@@ -52,7 +52,6 @@ export function createDefaultSoulLinkMember(overrides = {}) {
   }
 }
 
-/** Newer timestamp wins; equal timestamps keep the local value. */
 export function isNewerOrEqual(localTs, remoteTs) {
   return (localTs ?? 0) >= (remoteTs ?? 0)
 }
@@ -141,7 +140,7 @@ export function generateInviteCode(length = 6) {
   const bytes = crypto.getRandomValues(new Uint8Array(length))
   return Array.from(
     bytes,
-    (b) => INVITE_CODE_CHARS[b % INVITE_CODE_CHARS.length],
+    (b) => INVITE_CODE_CHARS[b % INVITE_CODE_CHARS.length]
   ).join('')
 }
 
@@ -185,7 +184,7 @@ function resolveMemberWinner(
   localMembers,
   remoteMembers,
   localTombstones,
-  remoteTombstones,
+  remoteTombstones
 ) {
   const localActive = localMembers.get(id)
   const remoteActive = remoteMembers.get(id)
@@ -209,7 +208,7 @@ function getAllRosterIds(
   localMembers,
   remoteMembers,
   localTombstones,
-  remoteTombstones,
+  remoteTombstones
 ) {
   return new Set([
     ...localMembers.keys(),
@@ -224,7 +223,7 @@ function resolveWinners(
   localMembers,
   remoteMembers,
   localTombstones,
-  remoteTombstones,
+  remoteTombstones
 ) {
   const winners = new Map()
   const tombstones = []
@@ -236,7 +235,7 @@ function resolveWinners(
       localMembers,
       remoteMembers,
       localTombstones,
-      remoteTombstones,
+      remoteTombstones
     )
 
     if (winner.isDeleted) {
@@ -285,14 +284,14 @@ function collectMergedRoster(
   localTombstones,
   remoteTombstones,
   localRoster,
-  remoteRoster,
+  remoteRoster
 ) {
   const { winners, tombstones } = resolveWinners(
     allIds,
     localMembers,
     remoteMembers,
     localTombstones,
-    remoteTombstones,
+    remoteTombstones
   )
 
   return {
@@ -307,7 +306,7 @@ function capMergedTeam(mergedRoster) {
   if (mergedRoster.team.length <= 6) return mergedRoster
 
   const sorted = [...mergedRoster.team].sort(
-    (a, b) => (a.updatedAt ?? 0) - (b.updatedAt ?? 0),
+    (a, b) => (a.updatedAt ?? 0) - (b.updatedAt ?? 0)
   )
   const keepInTeam = new Set(sorted.slice(0, 6).map((member) => member.id))
   const cappedTeam = []
@@ -354,7 +353,7 @@ function deduplicateByCatchLocation(mergedRoster) {
     if (entries.length <= 1) continue
 
     entries.sort(
-      (a, b) => (b.member.updatedAt ?? 0) - (a.member.updatedAt ?? 0),
+      (a, b) => (b.member.updatedAt ?? 0) - (a.member.updatedAt ?? 0)
     )
 
     for (let i = 1; i < entries.length; i++) {
@@ -385,7 +384,7 @@ export function mergeRosterMembers(localRoster, remoteRoster) {
     localMembers,
     remoteMembers,
     localTombstones,
-    remoteTombstones,
+    remoteTombstones
   )
   const mergedRoster = collectMergedRoster(
     allIds,
@@ -394,7 +393,7 @@ export function mergeRosterMembers(localRoster, remoteRoster) {
     localTombstones,
     remoteTombstones,
     localRoster,
-    remoteRoster,
+    remoteRoster
   )
 
   return capMergedTeam(mergedRoster)
@@ -473,7 +472,7 @@ function rebuildRosters(rosters, allMembers, playerIds) {
     repaired[pid] = {
       team: allMembers[pid].filter((m) => teamIds.has(m.id)),
       box: allMembers[pid].filter(
-        (m) => !teamIds.has(m.id) && !deadIds.has(m.id),
+        (m) => !teamIds.has(m.id) && !deadIds.has(m.id)
       ),
       dead: allMembers[pid].filter((m) => deadIds.has(m.id)),
       _tombstones: roster._tombstones ?? [],
@@ -524,7 +523,7 @@ export function mergeRemoteState(localSoulLinkState, remoteState) {
     const remoteProgress = remoteState.progress?.[pid] ?? emptyProgress()
     mergedProgress[pid] = isNewerOrEqual(
       localProgress.updatedAt,
-      remoteProgress.updatedAt,
+      remoteProgress.updatedAt
     )
       ? localProgress
       : remoteProgress

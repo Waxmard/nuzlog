@@ -1,4 +1,3 @@
-// Type-affecting abilities
 export const ABILITIES = {
   'Water Absorb': { immunity: ['water'] },
   'Storm Drain': { immunity: ['water'] },

@@ -47,13 +47,13 @@ describe('useRunModeStore', () => {
 
     store.setCurrentRunMode('invalid-mode')
     expect(
-      globalThis.localStorage.getItem('pokemon-team-status:run-mode'),
+      globalThis.localStorage.getItem('pokemon-team-status:run-mode')
     ).toBe(RUN_MODES.SOLO)
 
     store.setCurrentRunMode(RUN_MODES.SOUL_LINK)
     expect(store.currentRunMode.value).toBe(RUN_MODES.SOUL_LINK)
     expect(
-      globalThis.localStorage.getItem('pokemon-team-status:run-mode'),
+      globalThis.localStorage.getItem('pokemon-team-status:run-mode')
     ).toBe(RUN_MODES.SOUL_LINK)
   })
 })

@@ -12,7 +12,6 @@ export function deepFreeze(value) {
   return value
 }
 
-// JSON round-trip required here — structuredClone fails on Vue reactive internals
 export function cloneValue(value) {
   return deepFreeze(JSON.parse(JSON.stringify(toRaw(value))))
 }

@@ -11,7 +11,7 @@ export function hexToRgba(hex, alpha) {
 export function getTypeBackground(
   type,
   opacity = 0.15,
-  opacityEnd = opacity * 0.7,
+  opacityEnd = opacity * 0.7
 ) {
   const color = TYPE_COLORS[type].bg
   return {

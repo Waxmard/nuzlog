@@ -17,7 +17,7 @@ export function adaptUiMemberToSoulLinkMember(uiMember, playerId) {
 export function buildSoulLinkMemberFromDraft(
   draftAction,
   playerId,
-  idSource = 'team',
+  idSource = 'team'
 ) {
   if (!draftAction?.pokemon) return null
 
@@ -58,7 +58,7 @@ export function buildSoulLinkPlayerBoard(
   rosters,
   gymProgress,
   generationRules,
-  partnerRoster = null,
+  partnerRoster = null
 ) {
   const roster = rosters[playerId] ?? { team: [], box: [], dead: [] }
   const progress = gymProgress[playerId] ?? {
@@ -92,7 +92,7 @@ export function buildSoulLinkPlayerBoard(
   const allGyms = scoreGyms(
     getAllTypesForRules(generationRules),
     team,
-    generationRules,
+    generationRules
   )
 
   return {
