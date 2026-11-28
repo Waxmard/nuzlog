@@ -1,6 +1,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { supabase } from '../services/supabaseClient.js'
-import { createSupabaseRepository } from '../services/supabaseRepository.js'
+import { supabaseRepository as repo } from '../services/supabaseRepository.js'
 import { copyToClipboard } from '../utils/clipboard.js'
 import {
   isEmptySoloRun,
@@ -347,7 +347,6 @@ export function useRunOrchestration({
 
     joinRunError.value = null
     try {
-      const repo = createSupabaseRepository()
       const session = await repo.fetchSessionByInviteCode(
         code.toUpperCase().trim()
       )

@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { localRunRepository as repository } from '../services/localRunRepository.js'
-import { createSupabaseRepository } from '../services/supabaseRepository.js'
+import { supabaseRepository as repo } from '../services/supabaseRepository.js'
 import { cloneValue } from '../utils/clone.js'
 import {
   assertSoulLinkRunState,
@@ -35,12 +35,6 @@ import { createSessionSync } from './useSessionSync.js'
 
 const internalRunState = ref(createDefaultSoulLinkRunState())
 const loadError = ref(false)
-
-let _supabaseRepo = null
-function getSupabaseRepository() {
-  if (!_supabaseRepo) _supabaseRepo = createSupabaseRepository()
-  return _supabaseRepo
-}
 
 function getSoulLinkRunState(context) {
   return assertSoulLinkRunState(internalRunState.value, context)
@@ -618,7 +612,6 @@ export function useSoulLinkStore() {
   }
 
   async function createSession() {
-    const repo = getSupabaseRepository()
     const sessionId = generateUUID()
     const soulLinkState = getSoulLinkState('Creating a session')
     const currentRunState = getSoulLinkRunState('Creating a session')
@@ -657,7 +650,6 @@ export function useSoulLinkStore() {
   }
 
   async function joinSession(inviteCode) {
-    const repo = getSupabaseRepository()
     const normalizedCode = inviteCode.toUpperCase().trim()
     const session = await repo.fetchSessionByInviteCode(normalizedCode)
 
@@ -736,7 +728,6 @@ export function useSoulLinkStore() {
     const sessionId = soulLinkState.metadata.sessionId
     if (!sessionId) return
 
-    const repo = getSupabaseRepository()
     await repo.deleteSession(sessionId)
 
     updateSessionMetadata({ sessionId: null, inviteCode: null })

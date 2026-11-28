@@ -1,11 +1,5 @@
 import { supabase } from '../services/supabaseClient.js'
-import { createSupabaseRepository } from '../services/supabaseRepository.js'
-
-let _supabaseRepo = null
-function getSupabaseRepository() {
-  if (!_supabaseRepo) _supabaseRepo = createSupabaseRepository()
-  return _supabaseRepo
-}
+import { supabaseRepository as repo } from '../services/supabaseRepository.js'
 
 export function createSessionSync(config) {
   let _unsubscribe = null
@@ -52,7 +46,6 @@ export function createSessionSync(config) {
       const sessionId = config.getSessionId()
       if (!sessionId) return
 
-      const repo = getSupabaseRepository()
       const remotePayload = config.buildRemotePayload()
       const expectedVersion = config.getVersion()
 
@@ -97,7 +90,6 @@ export function createSessionSync(config) {
       const sessionId = config.getSessionId()
       if (!sessionId) return
 
-      const repo = getSupabaseRepository()
       const session = await repo.fetchSessionById(sessionId)
       if (!session) return
 
@@ -127,7 +119,6 @@ export function createSessionSync(config) {
     const sessionId = config.getSessionId()
     if (!sessionId) return
 
-    const repo = getSupabaseRepository()
     _unsubscribe = repo.subscribeToSession(sessionId, (session) => {
       if (session.version <= _lastPushedVersion) return
       withSyncSuppressed(() => {

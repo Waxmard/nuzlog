@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { supabase } from '../supabaseClient.js'
-import { createSupabaseRepository } from '../supabaseRepository.js'
+import { supabaseRepository as repo } from '../supabaseRepository.js'
 
 const shouldRunIntegrationTests =
   import.meta.env.RUN_SUPABASE_INTEGRATION_TESTS === 'true'
@@ -22,8 +22,6 @@ function randomInviteCode() {
 }
 
 describeIf('supabaseRepository (integration)', () => {
-  const repo = createSupabaseRepository()
-
   it('creates and fetches a session by id', async () => {
     const sessionId = crypto.randomUUID()
     createdSessionIds.push(sessionId)

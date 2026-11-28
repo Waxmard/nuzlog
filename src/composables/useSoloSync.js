@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { supabase } from '../services/supabaseClient.js'
-import { createSupabaseRepository } from '../services/supabaseRepository.js'
+import { supabaseRepository } from '../services/supabaseRepository.js'
 import {
   buildSoloRemotePayload,
   mergeSoloRemoteState,
@@ -9,7 +9,7 @@ import { generateInviteCode } from '../utils/soulLinkModel.js'
 import { generateUUID } from '../utils/uuid.js'
 import { createSessionSync } from './useSessionSync.js'
 
-const remoteRepository = supabase ? createSupabaseRepository() : null
+const remoteRepository = supabase ? supabaseRepository : null
 
 let _getSnapshotFn = null
 let _applySnapshotFn = null

@@ -191,10 +191,6 @@ export const localRunRepository = {
     return loadSetting('soulLinkSnapshot', null)
   },
 
-  clearSoulLinkSnapshot() {
-    return saveSetting('soulLinkSnapshot', null)
-  },
-
   loadSoulLinkRunIndex() {
     return loadSetting('soulLinkRunIndex', null)
   },

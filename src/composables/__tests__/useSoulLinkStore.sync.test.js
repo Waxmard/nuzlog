@@ -18,7 +18,7 @@ vi.mock('../../services/localRunRepository.js', () => ({
 }))
 
 vi.mock('../../services/supabaseRepository.js', () => ({
-  createSupabaseRepository: () => supabaseRepository,
+  supabaseRepository,
 }))
 
 vi.mock('../../services/supabaseClient.js', () => ({ supabase: null }))
