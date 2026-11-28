@@ -10,7 +10,6 @@ import {
   sanitizePersistedSoloRunSnapshot,
 } from '../utils/runSnapshot.js'
 import { migrateLegacySoloSnapshot } from '../utils/soloMergeModel.js'
-import { prefetchSprites } from '../utils/spriteCache.js'
 import { useSoloRunManager } from './useSoloRunManager.js'
 
 const { persistActiveRunSnapshot, activeRunId } = useSoloRunManager()
@@ -224,7 +223,6 @@ export function useRunStore() {
         )
       }
 
-      prefetchSprites()
       navigator.storage?.persist?.()
     } catch (error) {
       console.error('Failed to load data:', error)

@@ -99,16 +99,12 @@ describe('getBerrySprite', () => {
 
   it('slugifies berry name to URL', () => {
     const url = getBerrySprite('Occa Berry')
-    expect(url).toBe(
-      'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/occa-berry.png',
-    )
+    expect(url).toBe('/sprites/items/occa-berry.png')
   })
 
   it('handles Nevermelt Ice special case', () => {
     const url = getBerrySprite('Nevermelt Ice')
-    expect(url).toBe(
-      'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/never-melt-ice.png',
-    )
+    expect(url).toBe('/sprites/items/never-melt-ice.png')
   })
 })
 

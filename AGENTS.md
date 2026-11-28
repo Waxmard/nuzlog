@@ -6,6 +6,7 @@ This file provides guidance to AI agents when working with code in this reposito
 
 - `npm run dev` - Start development server (Vite)
 - `npm run build` - Production build
+- `make ios` - Build, sync, and install a signed Release build on the paired iPhone
 - `npm run preview` - Preview production build
 
 ## Linting
@@ -22,7 +23,7 @@ Uses [Release Please](https://github.com/googleapis/release-please) with [conven
 - Commit prefixes: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `perf:`, `test:`
 - Release Please automatically creates a "Release PR" when releasable commits land on `main`
 - Merging the Release PR bumps the version in `package.json`, updates `CHANGELOG.md`, and creates a `v*` tag
-- Cloudflare Pages auto-deploys on every push to `main`
+- Release commits on `main` (changes to `CHANGELOG.md`) upload a TestFlight build via `.github/workflows/deploy-testflight.yml`
 - Configuration: `release-please-config.json` and `.release-please-manifest.json`
 
 ## Development Guidelines
@@ -37,7 +38,7 @@ Uses [Release Please](https://github.com/googleapis/release-please) with [conven
 
 ## Architecture
 
-This is a Vue 3 PWA for calculating Pokemon team weaknesses against gym types. It uses Vite as the build tool and Naive UI as the component library.
+This is a Vue 3 app shipped as the Nuzlog iPhone app via Capacitor. It calculates Pokemon team weaknesses against gym types. It uses Vite as the build tool and Naive UI as the component library.
 
 ### State Management
 
@@ -118,8 +119,11 @@ App.vue
 - `src/utils/runSnapshot.js` - Run state serialization/deserialization
 - `src/utils/soulLinkModel.js` - Soul Link state building and merging
 - `src/utils/soulLinkPairing.js` - Linked Pokemon pairing logic
-- `src/utils/spriteCache.js` - Sprite preloading
 
-### PWA Configuration
+### iOS Shell
 
-The app is configured as a Progressive Web App via `vite-plugin-pwa` with offline support and workbox caching.
+- `capacitor.config.json` - Capacitor config (`com.maxwellward.nuzlog`, web assets from `dist/`)
+- `ios/` - Generated Xcode project (Swift Package Manager); run `npx cap sync ios` after a web build
+- `make ios` - Local build and install on the paired iPhone (`IOS_DEVICE`, default "Gengar Phone")
+- `.github/workflows/deploy-testflight.yml` and `scripts/build-ios-testflight.sh` - TestFlight upload
+- Pokemon and item sprites are bundled into `public/sprites/` at build time by `scripts/download-sprites.mjs`

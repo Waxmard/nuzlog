@@ -17,48 +17,28 @@ The dev server runs at `http://localhost:5173`.
 The npm configuration rejects incompatible package engines and delays new package
 releases for seven days.
 
-### Mobile Testing
+### Testing on iPhone
 
-To test on your phone (must be on the same network):
+With a paired, unlocked iPhone and Xcode installed:
 
 ```bash
-npx vite --host
+make ios
 ```
 
-This exposes the dev server on your local IP
-(e.g., `http://192.168.1.100:5173`).
+This builds the web app, syncs it into `ios/`, installs a signed Release build,
+and launches it. Set `IOS_DEVICE` to use a different paired device. See
+[Deployment](deployment.md) for details.
 
-#### Testing PWA/Offline on iOS
+To try the app in the iOS Simulator without signing:
 
-**Service workers require HTTPS** (except `localhost`). Testing via local IP
-(`http://192.168.x.x`) won't register the service worker.
+```bash
+npm run build
+npx cap sync ios
+xcrun xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/DerivedData build
+```
 
-Options for HTTPS testing:
-
-1. **Cloudflare Tunnel** (easiest):
-
-   ```bash
-   npm run build && npm run preview
-   cloudflared tunnel --url http://localhost:4173
-   ```
-
-   Use the `https://xxxx.trycloudflare.com` URL on your iPhone.
-
-2. **ngrok**:
-
-   ```bash
-   npm run build && npm run preview
-   ngrok http 4173
-   ```
-
-To verify the service worker registered:
-
-- Mac Safari → Develop menu → [Your iPhone] → [The URL]
-- Check Console for registration messages
-- Check Application/Storage → Service Workers
-
-**iOS offline only works as Home Screen PWA** (not Safari tabs). See
-[Deployment docs](deployment.md#ios-offline-behavior) for details.
+Or open `ios/App/App.xcodeproj` in Xcode and run the `App` scheme.
 
 ## Project Structure
 
@@ -73,7 +53,12 @@ src/
 └── styles/         # Global CSS
 
 public/
-└── icons/          # PWA icons
+├── sprites/        # Pokemon and item sprites (downloaded at build time)
+└── types/          # Type icons
+
+ios/                # Capacitor iOS project (Xcode)
+capacitor.config.json
+Makefile            # `make ios` local install
 
 docs/               # Documentation
 ```

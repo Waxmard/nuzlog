@@ -1,4 +1,4 @@
-# Contributing to pokemon-team-status
+# Contributing to nuzlog
 
 Thanks for contributing. This guide covers how a change flows from a branch to a release.
 

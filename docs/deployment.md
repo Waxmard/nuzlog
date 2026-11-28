@@ -1,39 +1,75 @@
 # Deployment
 
-## Why a Web App?
+Nuzlog ships as an iPhone app: the Vue build in `dist/` is loaded by a
+[Capacitor](https://capacitorjs.com/) iOS shell (`capacitor.config.json`,
+bundle ID `com.maxwellward.nuzlog`). There is no web deployment.
 
-This app is a Progressive Web App (PWA) rather than a native mobile app for
-several reasons:
+## Local Install
 
-- **No hosting costs**: Cloudflare Pages free tier handles everything
-- **No App Store fees**: Apple charges $99/year, Google charges $25 one-time
-- **No approval process**: Push to main and it's live
-- **Works everywhere**: Any device with a browser
-- **Easy updates**: Users always get the latest version
+Prerequisites:
 
-The tradeoff is slightly worse integration with the OS, but for a simple
-calculator app, PWA capabilities are sufficient.
+- Xcode with an Apple Development team signed in (team `48TY2FP59S` is set in
+  the Xcode project)
+- An iPhone paired with the Mac and unlocked
+- `.env.local` with the Supabase variables (see
+  [Supabase Setup](#supabase-setup-soul-link-and-solo-sync))
 
-## Cloudflare Pages Setup
+Run:
 
-1. Go to [Cloudflare Pages](https://pages.cloudflare.com/)
-2. Connect your GitHub repository
-3. Configure build settings:
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-4. Deploy
+```bash
+make ios
+```
 
-Cloudflare automatically redeploys on every push to main.
+This builds the web app, runs `npx cap sync ios`, builds a signed Release
+build with `xcodebuild`, then installs and launches it on the device. The
+device defaults to "Gengar Phone"; override it with
+`make ios IOS_DEVICE="My iPhone"`.
 
-## Offline-First Design
+## TestFlight
 
-The app is designed to work offline because the primary use case is checking
-team matchups while playing Pokemon on a handheld device. You might not have
-reliable internet.
+`.github/workflows/deploy-testflight.yml` archives the app with
+`scripts/build-ios-testflight.sh` and uploads it to TestFlight. It runs when a
+commit that changes `CHANGELOG.md` lands on `main` (a merged Release Please PR)
+and can also be started manually with "Run workflow" from the Actions tab.
+
+One-time setup:
+
+1. Create the Nuzlog app in App Store Connect with bundle ID
+   `com.maxwellward.nuzlog`.
+2. Add a `preview` environment to the GitHub repository with these secrets:
+
+| Secret | Purpose |
+| ------ | ------- |
+| `ASC_KEY_ID` | App Store Connect API key ID |
+| `ASC_ISSUER_ID` | App Store Connect issuer ID |
+| `ASC_PRIVATE_KEY` | App Store Connect API private key |
+| `APPLE_CERTIFICATE_P12_BASE64` | Distribution certificate (base64 `.p12`) |
+| `APPLE_CERTIFICATE_PASSWORD` | Password for the distribution certificate |
+| `APPLE_DEVELOPMENT_CERTIFICATE_P12_BASE64` | Development certificate (base64 `.p12`) |
+| `APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD` | Password for the development certificate |
+| `VITE_SUPABASE_URL` | Supabase project URL, baked into the build |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon key, baked into the build |
+
+The build number is `<run number>.<run attempt>` of the workflow run.
+
+## Offline Strategy
+
+The app works offline because the primary use case is checking team matchups
+while playing Pokemon on a handheld device.
+
+### Bundled Assets
+
+The web build and all sprites ship inside the app, so no network is needed
+after install. `scripts/download-sprites.mjs` (run by the `prebuild` npm
+script) downloads Pokemon sprites from the PokeAPI sprites repository into
+`public/sprites/` and berry and item sprites into `public/sprites/items/`.
+Files already present are skipped. Vite copies them into `dist/`, and
+`npx cap sync ios` copies `dist/` into the app.
 
 ### IndexedDB Persistence
 
-All user data is stored in IndexedDB (`pokemon-team-calculator` database):
+User data is stored in IndexedDB (`pokemon-team-calculator` database) inside
+the app's WKWebView:
 
 - Team composition
 - Box (reserve Pokemon)
@@ -43,73 +79,8 @@ All user data is stored in IndexedDB (`pokemon-team-calculator` database):
 - Generation rules
 - Soul Link snapshot (full state for Soul Link runs)
 
-This data persists across sessions and survives browser restarts.
-
-### Sprite Caching Strategy
-
-Pokemon sprites are fetched from GitHub (PokeAPI sprites repository) and
-cached aggressively using Workbox:
-
-| Cache | Contents | Max Entries | Expiration |
-| ----- | -------- | ----------- | ---------- |
-| `pokemon-sprites-hd` | High-res artwork | 500 | 30 days |
-| `pokemon-sprites-small` | Small sprites | 1000 | 30 days |
-| `pokemon-items` | Berry/item sprites | 100 | 30 days |
-
-All caches use `CacheFirst` strategy: serve from cache if available, only
-fetch from network on cache miss.
-
-On first load, the app pre-fetches all small sprites (~2.5MB) in the
-background. This ensures offline access to all Pokemon sprites after the
-initial load.
-
-### Service Worker
-
-The service worker (`vite-plugin-pwa` with Workbox):
-
-- Caches all app assets (JS, CSS, HTML, icons)
-- Auto-updates when new versions are deployed
-- Falls back to cache when offline
-
-## Safari/iOS Support
-
-The app includes iOS-specific PWA configuration:
-
-- PWA meta tags for home screen installation
-- Apple touch icons (192x192, 512x512)
-- `display: standalone` for full-screen experience
-- Theme color matching the app background
-
-### Installing on iOS
-
-1. Open the app in Safari
-2. Tap the Share button
-3. Tap "Add to Home Screen"
-4. The app now runs like a native app
-
-### iOS Offline Behavior
-
-**Important**: On iOS, offline support only works when the app is installed to the Home Screen.
-
-| Method          | Offline Support                              |
-|-----------------|----------------------------------------------|
-| Home Screen PWA | Works offline after initial load             |
-| Safari tabs     | Does NOT work offline if Safari is fully closed |
-
-This is an iOS Safari limitation. When Safari is closed completely (swiped away
-in app switcher), the browser terminates the service worker. When reopened
-offline, Safari cannot re-register the service worker, so the cached content
-is inaccessible.
-
-Home Screen PWAs run in their own process and maintain service worker
-registration, which is why offline works there.
-
-**Technical detail**: Home Screen PWAs on iOS are loaded via the `webapp://`
-protocol instead of `https://`. This gives them an isolated context separate
-from Safari, allowing the service worker to persist even when the app is
-closed.
-
-**Recommendation**: Always install to Home Screen for reliable offline access.
+This data persists across launches. Deleting the app deletes it, so use cloud
+backup (invite codes) for runs you want to keep.
 
 ## Supabase Setup (Soul Link and Solo Sync)
 
@@ -118,8 +89,8 @@ online sync.
 
 ### Environment Variables
 
-Copy `.env.example` to `.env.local` (local dev) or set in your hosting
-provider:
+Copy `.env.example` to `.env.local` for local builds. TestFlight builds read
+the same values from the `preview` environment secrets.
 
 ```text
 VITE_SUPABASE_URL=https://your-project.supabase.co
@@ -148,23 +119,3 @@ create table if not exists public.sessions (
 In the Supabase Dashboard, go to Database > Replication and enable the
 `sessions` table for the `supabase_realtime` publication. This enables
 instant partner updates via WebSocket.
-
-## Build Output
-
-The production build outputs to `dist/`:
-
-```text
-dist/
-├── index.html
-├── assets/
-│   ├── index-[hash].js
-│   └── index-[hash].css
-├── icons/
-│   ├── icon-192.png
-│   └── icon-512.png
-├── sw.js              # Service worker
-├── workbox-[hash].js  # Workbox runtime
-└── manifest.webmanifest
-```
-
-This folder can be deployed to any static hosting provider.

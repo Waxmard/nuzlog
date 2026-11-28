@@ -26,10 +26,6 @@ vi.mock('../../services/localRunRepository.js', () => ({
   localRunRepository: repository,
 }))
 
-vi.mock('../../utils/spriteCache.js', () => ({
-  prefetchSprites: vi.fn(),
-}))
-
 vi.mock('../useSoloRunManager.js', () => ({
   useSoloRunManager: () => soloRunManager,
 }))

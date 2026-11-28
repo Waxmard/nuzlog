@@ -39,10 +39,10 @@ export function getBerrySprite(berryName) {
   if (!berryName) return null
   // Special case: Nevermelt Ice uses different slug format
   if (berryName === 'Nevermelt Ice') {
-    return `${SPRITE_BASE}/items/never-melt-ice.png`
+    return '/sprites/items/never-melt-ice.png'
   }
   const slug = berryName.toLowerCase().replace(' ', '-')
-  return `${SPRITE_BASE}/items/${slug}.png`
+  return `/sprites/items/${slug}.png`
 }
 
 export function resolveSpriteUrl(name, { variant, megaSpriteId, small } = {}) {
